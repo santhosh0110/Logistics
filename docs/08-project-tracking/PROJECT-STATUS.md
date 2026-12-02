@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
 **Last Updated**: 2026-12-02  
-**Current Phase**: Phase 6 In Progress (Project Foundation & Scaffolding)  
-**Overall Readiness**: Specification, Architecture, Database, API & UI/UX Blueprint Complete; Starting Phase 6 Scaffolding (`SF-008`)  
+**Current Phase**: Phase 6 Completed — Starting Phase 7 (Core Backend: Auth, Tenants, Branches & RBAC)  
+**Overall Readiness**: Foundation Verified (Backend, 3 Web Portals, Mobile Scaffold, SQL Server Baseline) — Starting `SF-009`  
 
 ---
 
@@ -16,8 +16,8 @@
 | Phase 3 | Architecture | `COMPLETED` | AI + Human | Modular Monolith, Multi-Tenancy, Auth/Authz, Mobile SQLite Sync, Integration interfaces & ADRs `001`–`003`. |
 | Phase 4 | Database Design | `COMPLETED` | AI + Human | SQL Server schema conventions, ERD, full Data Dictionary, Indexing & Migration Strategy complete. |
 | Phase 5 | UI/UX & API Contracts | `COMPLETED` | AI + Human | API standards, full endpoint inventory, UI/UX guidelines, screen inventory, and implementation plan complete. |
-| Phase 6 | Project Foundation | `IN_PROGRESS` | AI + Human | `SF-003` committed; SQL Server verified (`MSSQLSERVER`, SQL Server 2025); scaffolding `.NET 10` backend, 3 React/Vite apps, and `.NET MAUI` app. |
-| Phase 7 | Core Backend | `NOT_STARTED` | Human Owner | Auth, Tenants, Branches, Users, Customers, Booking, State Machine. |
+| Phase 6 | Project Foundation | `COMPLETED` | AI + Human | `ShipFlow.sln`, `web-admin`, `web-customer`, `web-superadmin`, `ShipFlow.Mobile`, Serilog, EF Core + SQL Server (`InitialIdentityBaseline`) verified; 5/5 backend + 3/3 web smoke tests pass. |
+| Phase 7 | Core Backend | `IN_PROGRESS` | Human Owner | Auth, Tenants, Branches, Users, Customers, Booking, State Machine (`SF-009`..`SF-010`). |
 | Phase 8 | Logistics Operations | `NOT_STARTED` | Human Owner | Pickup, Warehouse, Sorting, Bagging, Manifest, Dispatch, Transit, Receiving, Delivery, POD, RTO. |
 | Phase 9 | Website Development | `NOT_STARTED` | Human Owner | Admin Website, Customer Website, Super Admin Portal, Billing, Reports. |
 | Phase 10 | Mobile Development | `NOT_STARTED` | Human Owner | .NET MAUI Android app, barcode scanning, POD capture, SQLite offline sync. |
