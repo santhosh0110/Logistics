@@ -3,12 +3,44 @@
     x:Class="ShipFlow.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:ShipFlow.Mobile"
-    Title="ShipFlow.Mobile">
+    xmlns:views="clr-namespace:ShipFlow.Mobile.Views"
+    Title="ShipFlow"
+    Shell.FlyoutBehavior="Flyout">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="Splash"
+        ContentTemplate="{DataTemplate views:SplashPage}"
+        Route="splash"
+        Shell.FlyoutItemIsVisible="False" />
+
+    <ShellContent
+        Title="Login"
+        ContentTemplate="{DataTemplate views:LoginPage}"
+        Route="login"
+        Shell.FlyoutItemIsVisible="False" />
+
+    <FlyoutItem Title="Dashboard">
+        <ShellContent Title="Dashboard" ContentTemplate="{DataTemplate views:DashboardPage}" Route="dashboard" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Pickups">
+        <ShellContent Title="Assigned Pickups" ContentTemplate="{DataTemplate views:AssignedPickupsPage}" Route="pickups-tab" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Deliveries">
+        <ShellContent Title="Assigned Deliveries" ContentTemplate="{DataTemplate views:AssignedDeliveriesPage}" Route="deliveries-tab" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Warehouse">
+        <ShellContent Title="Receiving" ContentTemplate="{DataTemplate views:ReceivingPage}" Route="receiving-tab" />
+        <ShellContent Title="Sorting" ContentTemplate="{DataTemplate views:SortingPage}" Route="sorting-tab" />
+        <ShellContent Title="Bagging" ContentTemplate="{DataTemplate views:BaggingPage}" Route="bagging-tab" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Offline &amp; Profile">
+        <ShellContent Title="Offline Queue" ContentTemplate="{DataTemplate views:OfflineQueuePage}" Route="queue-tab" />
+        <ShellContent Title="Sync History" ContentTemplate="{DataTemplate views:SyncHistoryPage}" Route="history-tab" />
+        <ShellContent Title="Profile &amp; Settings" ContentTemplate="{DataTemplate views:ProfileSettingsPage}" Route="profile-tab" />
+    </FlyoutItem>
 
 </Shell>

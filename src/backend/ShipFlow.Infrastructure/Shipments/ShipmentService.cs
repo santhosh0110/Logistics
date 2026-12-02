@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Common.Models;
 using ShipFlow.Application.Rating;
+using ShipFlow.Application.ReportingAndSync;
 using ShipFlow.Application.Security;
 using ShipFlow.Application.Shipments;
 using ShipFlow.Domain.Constants;
 using ShipFlow.Domain.Entities.Customers;
+using ShipFlow.Domain.Entities.Pickup;
 using ShipFlow.Domain.Entities.Security;
 using ShipFlow.Domain.Entities.Shipments;
 using ShipFlow.Domain.Enums;
@@ -14,6 +16,7 @@ using ShipFlow.Domain.Exceptions;
 using ShipFlow.Domain.Rating;
 using ShipFlow.Domain.StateMachine;
 using ShipFlow.Infrastructure.Persistence;
+using ShipFlow.Infrastructure.Services;
 
 namespace ShipFlow.Infrastructure.Shipments;
 
@@ -28,6 +31,7 @@ public sealed class ShipmentService : IShipmentService
     private readonly IAwbGenerator _awbGenerator;
     private readonly IBarcodeGenerator _barcodeGenerator;
     private readonly IDateTimeProvider _dateTimeProvider;
+    private readonly IRealtimeNotifier _realtimeNotifier;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -40,7 +44,8 @@ public sealed class ShipmentService : IShipmentService
         IShipmentStateMachine stateMachine,
         IAwbGenerator awbGenerator,
         IBarcodeGenerator barcodeGenerator,
-        IDateTimeProvider dateTimeProvider)
+        IDateTimeProvider dateTimeProvider,
+        IRealtimeNotifier realtimeNotifier)
     {
         _dbContext = dbContext;
         _currentTenantService = currentTenantService;
@@ -51,6 +56,7 @@ public sealed class ShipmentService : IShipmentService
         _awbGenerator = awbGenerator;
         _barcodeGenerator = barcodeGenerator;
         _dateTimeProvider = dateTimeProvider;
+        _realtimeNotifier = realtimeNotifier;
     }
 
     private Guid RequireCompanyId() =>
@@ -304,6 +310,20 @@ public sealed class ShipmentService : IShipmentService
         }
 
         _dbContext.Shipments.Add(shipment);
+
+        if (request.RequiresPickup)
+        {
+            _dbContext.PickupRequests.Add(new PickupRequest
+            {
+                CompanyId = companyId,
+                ShipmentId = shipment.Id,
+                OriginBranchId = origin.Id,
+                ScheduledWindowStartUtc = utcNow,
+                ScheduledWindowEndUtc = utcNow.AddHours(4),
+                Status = PickupRequestStatus.REQUESTED
+            });
+        }
+
         _dbContext.AuditLogs.Add(new AuditLog
         {
             CompanyId = companyId,
@@ -330,6 +350,10 @@ public sealed class ShipmentService : IShipmentService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+
+        await _realtimeNotifier.PublishShipmentStatusUpdatedAsync(
+            companyId, origin.Id, shipment.Id, shipment.AwbNumber, shipment.CurrentStatus.ToString(), cancellationToken);
+        await _realtimeNotifier.PublishDashboardKpiChangedAsync(companyId, cancellationToken);
 
         return dto;
     }
@@ -568,14 +592,8 @@ public sealed class ShipmentService : IShipmentService
         }
     }
 
-    private async Task<IReadOnlyCollection<string>> ResolveActorRolesAsync(Guid userId, CancellationToken cancellationToken)
-    {
-        return await _dbContext.UserRoles
-            .Where(ur => ur.UserId == userId)
-            .Join(_dbContext.Roles, ur => ur.RoleId, r => r.Id, (_, r) => r.Name ?? string.Empty)
-            .Where(n => n != string.Empty)
-            .ToListAsync(cancellationToken);
-    }
+    private Task<IReadOnlyCollection<string>> ResolveActorRolesAsync(Guid userId, CancellationToken cancellationToken) =>
+        ActorRoleLookup.GetRoleNamesAsync(_dbContext, userId, cancellationToken);
 
     private static ShipmentDto MapShipment(Shipment s) => new(
         s.Id,

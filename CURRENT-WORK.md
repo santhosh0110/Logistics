@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 7 Completed — Ready to Begin Phase 8 (Logistics Operations: `SF-011` Pickup, Warehouse, Sorting & Bagging)
+Phases 11–14 Completed (`SF-016`) — Production Go-Live Candidate Ready
 
 ## Current Module
-Core Backend Phase 7 Complete (`SF-009`, `SF-010`) -> Next: Phase 8 Logistics Operations (`SF-011`)
+End-to-End Integration, Security Verification, UAT Seed & Go-Live Runbook (`SF-016`) Completed
 
 ## Current Task ID
-`SF-010` (Completed) -> Next: `SF-011`
+`SF-016` (Completed — All Planned Implementation Tasks `SF-001`..`SF-016` Complete)
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -45,30 +45,59 @@ Core Backend Phase 7 Complete (`SF-009`, `SF-010`) -> Next: Phase 8 Logistics Op
   - Generated & applied EF Core migration `20261202091720_AddCustomersRatingAndShipments` to local SQL Server (`ShipFlowDb`).
   - Added `ShipmentStateMachineAndRatingTests` and `BookingRatingAndTrackingTests`; all `11/11` backend tests pass.
 
+- Completed Phase 8 (`SF-011`):
+  - Implemented `PickupRequest`, `PickupAssignment`, `WarehouseScan`, `Bag`, and `BagShipment` entities and EF Core configurations (`UX_Bags_Company_BagCode`, concurrency `RowVersion`).
+  - Implemented `PickupService` (`/api/v1/pickups/*`), `WarehouseService` (`/api/v1/warehouse/*` with `BR-SHIP-004` duplicate scan guard), and `BaggingService` (`/api/v1/bags/*` with `BR-SHIP-005` empty-bag seal prevention, lock enforcement, and reopen audit).
+  - Generated & applied EF Core migration `20261202092554_AddPickupWarehouseAndBagging` to SQL Server (`ShipFlowDb`) and verified `12/12` backend tests passing.
+
+- Completed Phase 8 (`SF-012`):
+  - Implemented `Vehicle`, `Driver`, `Manifest`, `ManifestItem`, `TransitEvent`, `DeliveryAssignment`, `DeliveryAttempt`, and `ProofOfDelivery` entities + EF Core configurations (`UX_Manifests_Company_Number`, `decimal(9,6)` GPS, `RowVersion`).
+  - Implemented `FleetService`, `ManifestService`, `TransitService`, `DeliveryService`, `LocalFileStorage` (POD media upload), and `LoggingSmsSender` (delivery OTP dispatch), plus `/api/v1/vehicles/*`, `/api/v1/drivers/*`, `/api/v1/manifests/*`, `/api/v1/transit/*`, `/api/v1/warehouse/receive-destination`, `/api/v1/deliveries/*`, and `/api/v1/proof-of-delivery/*`.
+  - Generated & applied EF Core migration `20261202093200_AddFleetManifestTransitAndDelivery` to SQL Server (`ShipFlowDb`) and verified `14/14` backend tests passing (including full happy-path E2E with OTP+signature POD and failed-delivery -> reattempt -> RTO lifecycle).
+
+- Completed Phase 8 (`SF-013`):
+  - Implemented `Invoice`, `InvoiceItem`, `Payment`, `CodTransaction`, and `Notification` entities + EF Core configurations (`UX_Invoices_Company_Number`, `RowVersion`).
+  - Implemented `InvoiceService` (single & consolidated B2B invoicing, HTML/PDF export, void guard), `PaymentAndCodService` (`MockSignedPaymentGateway` checkout & HMAC webhook, 2-step COD branch settlement & shipper remittance), `ReportService`, `NotificationAndSupportService`, `MobileSyncService` (`/api/v1/mobile/bootstrap`, `/api/v1/mobile/sync` with `SYNCED`/`DUPLICATE`/`CONFLICT`), and `LogisticsHub` (`/hubs/logistics` tenant/branch SignalR groups).
+  - Generated & applied EF Core migration `20261202093810_AddBillingCodAndNotifications` to SQL Server (`ShipFlowDb`) and verified `15/15` backend tests passing.
+
+- Completed Phase 9 (`SF-014`):
+  - Implemented `src/web-superadmin` (6 modules: Login, Dashboard, Company Onboarding/Approve/Suspend/Reactivate, Plans, Health, Support Tickets).
+  - Implemented `src/web-customer` (9 modules + `/track/:awb`: PII-safe Public AWB Tracking, Login, Registration, Dashboard, Book & Rate Calculator, Shipments & Timeline, Address Book, Invoices & Mock Checkout, Support & Notifications).
+  - Implemented `src/web-admin` (24 modules: Login, Company Onboarding, SignalR Live KPI Dashboard, Company, Branches, Users, Roles, Customers, Book Shipment, Shipments Drawer, Pickups, Warehouse Receive/Sort/Discrepancies, Bags/Sealing/Reopen, Fleet Vehicles & Drivers, Manifests, Dispatch & Inbound Receive, Transit Checkpoints, Deliveries & POD/Fail/Reattempt/RTO, Rate Cards, Invoices, Payments & 2-Step COD Reconciliation, Reports, Notifications, Settings, and Audit Logs).
+
+- Completed Phase 10 (`SF-015`):
+  - Implemented `src/mobile/ShipFlow.Mobile.Core` (`net10.0`) with `MobileDatabase` (SQLite `OfflineSyncQueue`, `CachedTasks`, `SyncHistoryLogs`), `OfflineSyncEngine` (FIFO queue, `SYNCED`/`DUPLICATE`/`CONFLICT`/`FAILED` idempotency handling), `MobileApiClient` (single-flight JWT refresh + POD media upload), and 16 MVVM ViewModels (`CommunityToolkit.Mvvm`).
+  - Implemented all 20 screens in `src/mobile/ShipFlow.Mobile` (`net10.0-android` + `net10.0-windows10.0.19041.0`): Splash, Login, Dashboard, Pickups, Pickup Details, Barcode Scanner, Receiving (Origin/Destination), Sorting, Bagging/Sealing/Unbag, Manifest, Dispatch & Transit GPS Checkpoints, Deliveries, Delivery Details (Maps + Dialer), OTP Verification, Touch Signature Pad (`GraphicsView` SVG capture), Photo POD + COD Collection, Failed Delivery, Offline Queue, Sync History, and Profile & Settings.
+  - Added mobile SQLite offline sync & ViewModel xUnit tests (`MobileOfflineAndViewModelTests`) bringing `ShipFlow.Tests` to `18/18` passing.
+
+- Completed Phases 11–14 (`SF-016`):
+  - Added cross-app integration & security hardening suite (`CrossAppIntegrationAndSecurityTests`) exercising live `MobileApiClient` + `OfflineSyncEngine` + SQLite offline queue against `WebApplicationFactory` (`MobileClient_And_OfflineSyncEngine_EndToEnd_AgainstLiveApi_ShouldSyncAndDeduplicate` + `SecurityHardening_BlocksCrossTenantHeaderSpoofing_AndRejectsInvalidPodUpload`).
+  - Aligned `ShipFlow.Mobile.Core.Models.CompanySettingDto.VolumetricDivisor` (`decimal`) with backend JSON contract caught during live cross-app E2E test execution.
+  - Added opt-in UAT Demo Seed (`DbInitializer.SeedDemoTenantIfEnabledAsync`), secret-free `appsettings.Production.json` template, and `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` (`DOC-DEV-003`).
+
 ## Work In Progress
-- Phase 7 Gate Complete; ready to begin Phase 8 (`SF-011`: Pickups, Origin Receiving, Sorting & Bagging).
+- All Phases 0–14 (`SF-001`..`SF-016`) completed and verified; ready for human production deployment / release sign-off (`main` release merge).
 
 ## Pending Tasks
-- `SF-011`: Phase 8 — Pickup Requests/Assignments, Origin Receiving (duplicate scan guard), Sorting, and Bagging/Sealing APIs.
-- `SF-012`..`SF-016`: Remaining Phase 8 logistics/billing/SignalR and Phases 9–14 web, mobile, integration, security, and go-live.
+- None (`SF-001`..`SF-016` all `COMPLETED`).
 
 ## Blockers
-- None for Backend/Web/SQL Server. (Phase 10 Android MAUI builds will verify JDK 17+ and AVD setup per `ENVIRONMENT-SETUP.md`.)
+- None.
 
 ## Known Issues
-- `ShipFlow.Mobile` transitive `SQLitePCLRaw.lib.e_sqlite3` `2.1.11` emits `NU1903` advisory warning (GHSA-2m69-gcr7-jv3q); tracked for Phase 10 evaluation.
+- `ShipFlow.Mobile` & `ShipFlow.Mobile.Core` transitive `SQLitePCLRaw.lib.e_sqlite3` `2.1.11` emits `NU1903` advisory warning (GHSA-2m69-gcr7-jv3q); tracked via `<WarningsNotAsErrors>NU1903</WarningsNotAsErrors>` for dependency upgrade evaluation.
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`e027f8c` (`SF-009` merged on `develop`) — `SF-010` commit pending immediately.
+`cb32f80` (`SF-015` merged on `develop`) — `SF-016` merge commit pending immediately.
 
 ## Last Test Results
-- Backend (`dotnet test ShipFlow.sln --no-build`): `11 passed, 0 failed` (`FoundationDomainTests`, `ShipmentStateMachineAndRatingTests`, `SystemEndpointTests`, `AuthTenantAndBranchTests`, `BookingRatingAndTrackingTests`).
-- Web (`npm test` in `web-admin`, `web-customer`, `web-superadmin`): `1 passed` in each portal (`3/3` total), plus `npm run build` succeeded in all 3 portals.
-- Mobile (`dotnet build ShipFlow.Mobile.csproj -f net10.0-windows10.0.19041.0 --no-restore`): `0 errors` (`2` NU1903 warnings).
+- Backend + Mobile Core + Cross-App Security (`dotnet test ShipFlow.sln`): `20 passed, 0 failed` (`15` backend tests + `3` mobile unit/SQLite tests + `2` cross-app & security E2E integration tests).
+- Web (`npm run build` + `npm test` in `web-admin`, `web-customer`, `web-superadmin`): `0` TS/Vite errors and `6/6` Vitest tests pass (`3` admin, `2` customer, `1` superadmin).
+- Mobile (`dotnet build src/mobile/ShipFlow.Mobile/ShipFlow.Mobile.csproj -f net10.0-android` & `-f net10.0-windows10.0.19041.0`): `0 errors` (`NU1903` advisory warnings only).
 
 ## Next Recommended Action
-- Approve Phase 7 Gate and proceed with Phase 8 (`SF-011`: Pickups, Origin Receiving, Sorting & Bagging).
+- Execute final Human UAT walkthrough per `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` and approve `develop` -> `main` release merge.
 
 ## Required Human Approval
-- Phase 7 -> Phase 8 gate confirmation (optional quick "proceed" to start `SF-011`).
+- Final UAT Sign-off & Production Release Gate (`develop` -> `main`).

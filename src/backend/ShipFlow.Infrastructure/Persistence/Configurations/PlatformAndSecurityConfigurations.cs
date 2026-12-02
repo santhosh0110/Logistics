@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ShipFlow.Domain.Entities.Organization;
 using ShipFlow.Domain.Entities.Platform;
 using ShipFlow.Domain.Entities.Security;
+using WarehouseEntity = ShipFlow.Domain.Entities.Organization.Warehouse;
 
 namespace ShipFlow.Infrastructure.Persistence.Configurations;
 
@@ -161,9 +162,9 @@ public sealed class BranchConfiguration : IEntityTypeConfiguration<Branch>
     }
 }
 
-public sealed class WarehouseConfiguration : IEntityTypeConfiguration<Warehouse>
+public sealed class WarehouseConfiguration : IEntityTypeConfiguration<WarehouseEntity>
 {
-    public void Configure(EntityTypeBuilder<Warehouse> builder)
+    public void Configure(EntityTypeBuilder<WarehouseEntity> builder)
     {
         builder.ToTable("Warehouses");
         builder.Property(x => x.WarehouseCode).HasMaxLength(40).IsRequired();

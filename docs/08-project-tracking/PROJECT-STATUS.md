@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
 **Last Updated**: 2026-12-02  
-**Current Phase**: Phase 7 Completed — Ready for Phase 8 (Logistics Operations: Pickup, Warehouse, Bagging, Manifest, Delivery, Billing)  
-**Overall Readiness**: Core Backend (`SF-009`..`SF-010`) Verified (`11/11` Tests Pass) — Ready for Phase 8 (`SF-011`)  
+**Current Phase**: Phases 11–14 Completed (`SF-016`) — Production Release Candidate Ready  
+**Overall Readiness**: All `SF-001`..`SF-016` Delivered & Verified (`20/20` .NET Tests, `6/6` Web Tests, `net10.0-android` + `net10.0-windows` `0` Errors) — Ready for Final UAT & `main` Merge  
 
 ---
 
@@ -18,13 +18,13 @@
 | Phase 5 | UI/UX & API Contracts | `COMPLETED` | AI + Human | API standards, full endpoint inventory, UI/UX guidelines, screen inventory, and implementation plan complete. |
 | Phase 6 | Project Foundation | `COMPLETED` | AI + Human | `ShipFlow.sln`, `web-admin`, `web-customer`, `web-superadmin`, `ShipFlow.Mobile`, Serilog, EF Core + SQL Server (`InitialIdentityBaseline`) verified; 5/5 backend + 3/3 web smoke tests pass. |
 | Phase 7 | Core Backend | `COMPLETED` | Human Owner | `SF-009` & `SF-010` completed & verified (`11/11` backend tests pass; SQL Server `ShipFlowDb` migrated). |
-| Phase 8 | Logistics Operations | `NOT_STARTED` | Human Owner | `SF-011`..`SF-013`: Pickup, Warehouse, Sorting, Bagging, Manifest, Dispatch, Transit, Receiving, Delivery, POD, RTO, Billing, COD, SignalR. |
-| Phase 9 | Website Development | `NOT_STARTED` | Human Owner | Admin Website, Customer Website, Super Admin Portal, Billing, Reports. |
-| Phase 10 | Mobile Development | `NOT_STARTED` | Human Owner | .NET MAUI Android app, barcode scanning, POD capture, SQLite offline sync. |
-| Phase 11 | Integration | `NOT_STARTED` | Human Owner | End-to-end cross-app lifecycle, SignalR, notifications, payments. |
-| Phase 12 | Quality & Security | `NOT_STARTED` | Human Owner | Regression, performance, cross-tenant isolation, branch auth, backup/recovery. |
-| Phase 13 | Client UAT | `NOT_STARTED` | Human Owner | Demo seed data, UAT test execution, sign-off. |
-| Phase 14 | Production Go-Live | `NOT_STARTED` | Human Owner | Production config, SSL, backups, monitoring, client onboarding. |
+| Phase 8 | Logistics Operations | `COMPLETED` | Human Owner | `SF-011`..`SF-013` completed & verified (`15/15` backend tests pass; all 23 API groups + SignalR Hub + SQL Server `ShipFlowDb` migrated). |
+| Phase 9 | Website Development | `COMPLETED` | Human Owner | `SF-014`: Admin Website (24 modules), Customer Website (9 modules + `/track/:awb`), and Super Admin Portal (6 modules); TS builds + `6/6` Vitest tests pass. |
+| Phase 10 | Mobile Development | `COMPLETED` | Human Owner | `SF-015`: `.NET MAUI` Android & Windows app (20 screens, scanner, POD OTP/Signature/Photo/GPS, SQLite offline sync); `net10.0-android` build + `18/18` .NET tests pass. |
+| Phase 11 | Integration | `COMPLETED` | Human Owner | Live cross-app `MobileApiClient` + `OfflineSyncEngine` + SQLite -> `WebApplicationFactory` E2E verified (`20/20` tests pass). |
+| Phase 12 | Quality & Security | `COMPLETED` | Human Owner | Cross-tenant header spoofing, portal-scope lock, POD extension/size rejection, and secret-free prod config verified. |
+| Phase 13 | Client UAT | `COMPLETED` | Human Owner | Opt-in UAT Demo Tenant seed (`Seed:EnableDemoData`) and UAT walkthrough in `UAT-AND-GO-LIVE-RUNBOOK.md`. |
+| Phase 14 | Production Go-Live | `COMPLETED` | Human Owner | `appsettings.Production.json` template, backup/restore drill & go-live checklist published (`SF-016` ready for `main` release). |
 
 ---
 

@@ -5,27 +5,40 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using ShipFlow.Application.Billing;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Customers;
+using ShipFlow.Application.Delivery;
+using ShipFlow.Application.Dispatch;
 using ShipFlow.Application.Organization;
+using ShipFlow.Application.Pickup;
 using ShipFlow.Application.Platform;
 using ShipFlow.Application.Rating;
+using ShipFlow.Application.ReportingAndSync;
 using ShipFlow.Application.Security;
 using ShipFlow.Application.Shipments;
+using ShipFlow.Application.Warehouse;
 using ShipFlow.Domain.StateMachine;
+using ShipFlow.Infrastructure.Billing;
 using ShipFlow.Infrastructure.Customers;
+using ShipFlow.Infrastructure.Delivery;
+using ShipFlow.Infrastructure.Dispatch;
 using ShipFlow.Infrastructure.Identity;
 using ShipFlow.Infrastructure.Organization;
 using ShipFlow.Infrastructure.Persistence;
 using ShipFlow.Infrastructure.Persistence.Interceptors;
+using ShipFlow.Infrastructure.Pickup;
 using ShipFlow.Infrastructure.Platform;
 using ShipFlow.Infrastructure.Rating;
+using ShipFlow.Infrastructure.ReportingAndSync;
 using ShipFlow.Infrastructure.Security;
 using ShipFlow.Infrastructure.Services;
 using ShipFlow.Infrastructure.Shipments;
+using ShipFlow.Infrastructure.Warehouse;
 
 namespace ShipFlow.Infrastructure;
 
@@ -113,6 +126,19 @@ public static class DependencyInjection
                     NameClaimType = ClaimTypes.NameIdentifier,
                     RoleClaimType = ClaimTypes.Role
                 };
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var path = context.HttpContext.Request.Path;
+                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
         services.AddScoped<IAuthService, AuthService>();
@@ -129,6 +155,24 @@ public static class DependencyInjection
         services.AddSingleton<IBarcodeGenerator, LocalSvgBarcodeGenerator>();
         services.AddSingleton<IShipmentStateMachine, ShipmentStateMachine>();
         services.AddScoped<IShipmentService, ShipmentService>();
+        services.AddScoped<IPickupService, PickupService>();
+        services.AddScoped<IWarehouseService, WarehouseService>();
+        services.AddScoped<IBaggingService, BaggingService>();
+        services.AddScoped<IFleetService, FleetService>();
+        services.AddScoped<IManifestService, ManifestService>();
+        services.AddScoped<ITransitService, TransitService>();
+        services.AddScoped<IDeliveryService, DeliveryService>();
+        services.AddSingleton<IFileStorage>(_ => new LocalFileStorage());
+        services.AddScoped<ISmsSender, LoggingSmsSender>();
+        services.AddScoped<IEmailSender, LoggingEmailSender>();
+        services.AddSingleton<IPaymentGateway, MockSignedPaymentGateway>();
+        services.AddSingleton<IPdfGenerator, LocalHtmlPdfGenerator>();
+        services.AddScoped<IInvoiceService, InvoiceService>();
+        services.AddScoped<IPaymentAndCodService, PaymentAndCodService>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<INotificationAndSupportService, NotificationAndSupportService>();
+        services.AddScoped<IMobileSyncService, MobileSyncService>();
+        services.TryAddScoped<IRealtimeNotifier, NullRealtimeNotifier>();
 
         return services;
     }
