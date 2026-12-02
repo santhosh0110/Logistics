@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 8 In Progress — Logistics Operations (`SF-011` Completed -> Starting `SF-012`)
+Phase 8 In Progress — Logistics Operations (`SF-012` Completed -> Starting `SF-013`)
 
 ## Current Module
-Vehicles, Drivers, Manifests, Dispatch, Transit, Destination Receiving, Delivery, POD, Failed Delivery & RTO
+Invoices, Payments, 2-Step COD Reconciliation, SignalR Hub, Notifications, Reports & Audit Logs
 
 ## Current Task ID
-`SF-011` (Completed) -> `SF-012` (In Progress)
+`SF-012` (Completed) -> `SF-013` (In Progress)
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -50,12 +50,17 @@ Vehicles, Drivers, Manifests, Dispatch, Transit, Destination Receiving, Delivery
   - Implemented `PickupService` (`/api/v1/pickups/*`), `WarehouseService` (`/api/v1/warehouse/*` with `BR-SHIP-004` duplicate scan guard), and `BaggingService` (`/api/v1/bags/*` with `BR-SHIP-005` empty-bag seal prevention, lock enforcement, and reopen audit).
   - Generated & applied EF Core migration `20261202092554_AddPickupWarehouseAndBagging` to SQL Server (`ShipFlowDb`) and verified `12/12` backend tests passing.
 
+- Completed Phase 8 (`SF-012`):
+  - Implemented `Vehicle`, `Driver`, `Manifest`, `ManifestItem`, `TransitEvent`, `DeliveryAssignment`, `DeliveryAttempt`, and `ProofOfDelivery` entities + EF Core configurations (`UX_Manifests_Company_Number`, `decimal(9,6)` GPS, `RowVersion`).
+  - Implemented `FleetService`, `ManifestService`, `TransitService`, `DeliveryService`, `LocalFileStorage` (POD media upload), and `LoggingSmsSender` (delivery OTP dispatch), plus `/api/v1/vehicles/*`, `/api/v1/drivers/*`, `/api/v1/manifests/*`, `/api/v1/transit/*`, `/api/v1/warehouse/receive-destination`, `/api/v1/deliveries/*`, and `/api/v1/proof-of-delivery/*`.
+  - Generated & applied EF Core migration `20261202093200_AddFleetManifestTransitAndDelivery` to SQL Server (`ShipFlowDb`) and verified `14/14` backend tests passing (including full happy-path E2E with OTP+signature POD and failed-delivery -> reattempt -> RTO lifecycle).
+
 ## Work In Progress
-- Starting `SF-012`: Vehicles, Drivers, Manifests, Dispatch, Transit Events, Destination Receiving, Delivery, Configurable POD, Failed Delivery & RTO.
+- Starting `SF-013`: Invoices, Payments, 2-Step COD Reconciliation, SignalR Hubs, Notifications, Reports & Mobile Offline Sync endpoint (`POST /api/v1/mobile/sync`).
 
 ## Pending Tasks
-- `SF-012`: Phase 8 — Vehicles, Drivers, Manifests, Dispatch, Transit, Destination Receiving, Delivery, POD, Failed Delivery & RTO.
-- `SF-013`..`SF-016`: Phase 8 Billing/COD/SignalR and Phases 9–14 web, mobile, integration, security, and go-live.
+- `SF-013`: Phase 8 — Billing, Invoices, Payments, COD Reconciliation, SignalR, Notifications, Reports, and Mobile Sync backend.
+- `SF-014`..`SF-016`: Phases 9–14 web portals, .NET MAUI mobile app, integration, security, UAT, and go-live.
 
 ## Blockers
 - None for Backend/Web/SQL Server. (Phase 10 Android MAUI builds will verify JDK 17+ and AVD setup per `ENVIRONMENT-SETUP.md`.)
@@ -65,15 +70,15 @@ Vehicles, Drivers, Manifests, Dispatch, Transit, Destination Receiving, Delivery
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`5e221dd` (`SF-010` merged on `develop`) — `SF-011` commit pending immediately.
+`d70fb2a` (`SF-011` merged on `develop`) — `SF-012` commit pending immediately.
 
 ## Last Test Results
-- Backend (`dotnet test ShipFlow.sln --no-build`): `12 passed, 0 failed` (`FoundationDomainTests`, `ShipmentStateMachineAndRatingTests`, `SystemEndpointTests`, `AuthTenantAndBranchTests`, `BookingRatingAndTrackingTests`, `PickupWarehouseAndBaggingTests`).
+- Backend (`dotnet test ShipFlow.sln --no-build`): `14 passed, 0 failed` (Domain + System + Auth/Tenant/Branch + Booking/Rating/PublicTracking + Pickup/Warehouse/Bagging + Full Forward & RTO E2E Lifecycle).
 - Web (`npm test` in `web-admin`, `web-customer`, `web-superadmin`): `1 passed` in each portal (`3/3` total), plus `npm run build` succeeded in all 3 portals.
 - Mobile (`dotnet build ShipFlow.Mobile.csproj -f net10.0-windows10.0.19041.0 --no-restore`): `0 errors` (`2` NU1903 warnings).
 
 ## Next Recommended Action
-- Commit `SF-011`, merge into `develop`, and implement `SF-012` (Manifests, Dispatch, Transit, Destination Receiving, Delivery, POD, Failed Delivery & RTO).
+- Commit `SF-012`, merge into `develop`, and implement `SF-013` (Billing, COD Reconciliation, SignalR, Notifications, Reports, and Mobile Sync API).
 
 ## Required Human Approval
 - None until Phase 8 gate (`SF-011`..`SF-013` complete).

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipFlow.Api.Authorization;
 using ShipFlow.Application.Common.Models;
+using ShipFlow.Application.Dispatch;
 using ShipFlow.Application.Warehouse;
 using ShipFlow.Domain.Constants;
 
@@ -13,10 +14,12 @@ namespace ShipFlow.Api.Controllers;
 public sealed class WarehouseController : ControllerBase
 {
     private readonly IWarehouseService _warehouseService;
+    private readonly IManifestService _manifestService;
 
-    public WarehouseController(IWarehouseService warehouseService)
+    public WarehouseController(IWarehouseService warehouseService, IManifestService manifestService)
     {
         _warehouseService = warehouseService;
+        _manifestService = manifestService;
     }
 
     [HasPermission(SystemPermissions.WarehouseReceive)]
@@ -36,6 +39,15 @@ public sealed class WarehouseController : ControllerBase
         CancellationToken cancellationToken)
     {
         return Ok(await _warehouseService.SortShipmentAsync(request, cancellationToken));
+    }
+
+    [HasPermission(SystemPermissions.WarehouseReceive)]
+    [HttpPost("receive-destination")]
+    public async Task<ActionResult<WarehouseScanResultDto>> ReceiveDestination(
+        [FromBody] ReceiveDestinationRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _manifestService.ReceiveDestinationAsync(request, cancellationToken));
     }
 
     [HasPermission(SystemPermissions.WarehouseReceive)]
