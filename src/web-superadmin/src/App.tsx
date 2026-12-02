@@ -1,38 +1,39 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-
-function SuperAdminHome() {
-  return (
-    <main style={{ padding: '2rem', maxWidth: '960px', margin: '0 auto' }}>
-      <header style={{ borderBottom: '1px solid var(--sf-border)', paddingBottom: '1rem' }}>
-        <h1 style={{ color: 'var(--sf-brand-primary)', margin: 0 }}>ShipFlow Super Admin Portal</h1>
-        <p style={{ color: 'var(--sf-text-muted)', marginTop: '0.5rem' }}>
-          Platform-isolated tenant onboarding, subscription plans, usage quotas, and system health.
-        </p>
-      </header>
-      <section
-        style={{
-          marginTop: '1.5rem',
-          padding: '1.25rem',
-          background: 'var(--sf-bg-surface)',
-          border: '1px solid var(--sf-border)',
-          borderRadius: '0.5rem',
-        }}
-      >
-        <p style={{ margin: 0 }}>
-          Foundation ready. Platform governance modules will connect in Phases 7–9.
-        </p>
-      </section>
-    </main>
-  );
-}
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, ProtectedRoute } from './auth/AuthContext';
+import { SuperAdminLayout } from './components/SuperAdminLayout';
+import {
+  CompaniesPage,
+  DashboardPage,
+  HealthPage,
+  LoginPage,
+  PlansPage,
+  TicketsPage,
+} from './pages/SuperAdminPages';
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<SuperAdminHome />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <SuperAdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<DashboardPage />} />
+            <Route path="companies" element={<CompaniesPage />} />
+            <Route path="plans" element={<PlansPage />} />
+            <Route path="health" element={<HealthPage />} />
+            <Route path="tickets" element={<TicketsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

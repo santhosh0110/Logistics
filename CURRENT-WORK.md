@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 8 Completed — Ready for Phase 9 (Website Development: Admin, Customer & Super Admin Portals `SF-014`)
+Phase 9 Completed — Ready for Phase 10 (.NET MAUI Mobile App `SF-015`)
 
 ## Current Module
-Complete Backend API Verified (`SF-009`..`SF-013`) -> Next: Phase 9 Web Applications (`SF-014`)
+Web Portals Verified (`SF-014`: Admin 24 modules, Customer 9 modules + `/track/:awb`, Super Admin 6 modules) -> Next: Phase 10 Mobile App (`SF-015`)
 
 ## Current Task ID
-`SF-013` (Completed) -> Next: `SF-014`
+`SF-014` (Completed) -> Next: `SF-015`
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -60,11 +60,15 @@ Complete Backend API Verified (`SF-009`..`SF-013`) -> Next: Phase 9 Web Applicat
   - Implemented `InvoiceService` (single & consolidated B2B invoicing, HTML/PDF export, void guard), `PaymentAndCodService` (`MockSignedPaymentGateway` checkout & HMAC webhook, 2-step COD branch settlement & shipper remittance), `ReportService`, `NotificationAndSupportService`, `MobileSyncService` (`/api/v1/mobile/bootstrap`, `/api/v1/mobile/sync` with `SYNCED`/`DUPLICATE`/`CONFLICT`), and `LogisticsHub` (`/hubs/logistics` tenant/branch SignalR groups).
   - Generated & applied EF Core migration `20261202093810_AddBillingCodAndNotifications` to SQL Server (`ShipFlowDb`) and verified `15/15` backend tests passing.
 
+- Completed Phase 9 (`SF-014`):
+  - Implemented `src/web-superadmin` (6 modules: Login, Dashboard, Company Onboarding/Approve/Suspend/Reactivate, Plans, Health, Support Tickets).
+  - Implemented `src/web-customer` (9 modules + `/track/:awb`: PII-safe Public AWB Tracking, Login, Registration, Dashboard, Book & Rate Calculator, Shipments & Timeline, Address Book, Invoices & Mock Checkout, Support & Notifications).
+  - Implemented `src/web-admin` (24 modules: Login, Company Onboarding, SignalR Live KPI Dashboard, Company, Branches, Users, Roles, Customers, Book Shipment, Shipments Drawer, Pickups, Warehouse Receive/Sort/Discrepancies, Bags/Sealing/Reopen, Fleet Vehicles & Drivers, Manifests, Dispatch & Inbound Receive, Transit Checkpoints, Deliveries & POD/Fail/Reattempt/RTO, Rate Cards, Invoices, Payments & 2-Step COD Reconciliation, Reports, Notifications, Settings, and Audit Logs).
+
 ## Work In Progress
-- Phase 8 Gate Complete (entire backend API implemented and verified); ready to begin Phase 9 (`SF-014`: Admin, Customer, and Super Admin React+TS portals).
+- Phase 9 Gate Complete (all 3 React + TypeScript portals built and tested); ready for Phase 10 (`SF-015`: .NET MAUI Android Mobile App).
 
 ## Pending Tasks
-- `SF-014`: Phase 9 — Admin Website (24 modules), Customer Website (incl. `/track/:awb`), and Super Admin Portal + frontend tests.
 - `SF-015`: Phase 10 — .NET MAUI Android Mobile App (20 screens, barcode scanning, POD capture, SQLite offline sync).
 - `SF-016`: Phases 11–14 — Cross-app integration, security, UAT, and production go-live.
 
@@ -76,15 +80,15 @@ Complete Backend API Verified (`SF-009`..`SF-013`) -> Next: Phase 9 Web Applicat
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`314a317` (`SF-012` merged on `develop`) — `SF-013` commit pending immediately.
+`fd45400` (`SF-013` merged on `develop`) — `SF-014` merge commit pending immediately.
 
 ## Last Test Results
-- Backend (`dotnet test ShipFlow.sln --no-build`): `15 passed, 0 failed` (Domain + System + Auth/Tenant/Branch + Booking/Rating/PublicTracking + Pickup/Warehouse/Bagging + Full Forward/RTO Lifecycle + Consolidated Invoicing, Webhook Payments, 2-Step COD, Mobile Offline Sync & Reports).
-- Web (`npm test` in `web-admin`, `web-customer`, `web-superadmin`): `1 passed` in each portal (`3/3` total), plus `npm run build` succeeded in all 3 portals.
+- Backend (`dotnet test ShipFlow.sln --no-build`): `15 passed, 0 failed` (verified in `SF-013`).
+- Web (`npm run build` + `npm test` in `web-admin`, `web-customer`, `web-superadmin`): `0` TS/Vite errors and `6/6` Vitest tests pass (`3` admin, `2` customer, `1` superadmin).
 - Mobile (`dotnet build ShipFlow.Mobile.csproj -f net10.0-windows10.0.19041.0 --no-restore`): `0 errors` (`2` NU1903 warnings).
 
 ## Next Recommended Action
-- Approve Phase 8 Gate and proceed with Phase 9 (`SF-014`: Admin Website, Customer Website, and Super Admin Portal).
+- Approve Phase 9 Gate and proceed with Phase 10 (`SF-015`: .NET MAUI Android Mobile App).
 
 ## Required Human Approval
-- Phase 8 -> Phase 9 gate confirmation to start building the 3 React + TypeScript web applications (`SF-014`).
+- Phase 9 -> Phase 10 gate confirmation to begin `.NET MAUI` Mobile App implementation (`SF-015`).
