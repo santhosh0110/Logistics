@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 8 In Progress — Logistics Operations (`SF-012` Completed -> Starting `SF-013`)
+Phase 8 Completed — Ready for Phase 9 (Website Development: Admin, Customer & Super Admin Portals `SF-014`)
 
 ## Current Module
-Invoices, Payments, 2-Step COD Reconciliation, SignalR Hub, Notifications, Reports & Audit Logs
+Complete Backend API Verified (`SF-009`..`SF-013`) -> Next: Phase 9 Web Applications (`SF-014`)
 
 ## Current Task ID
-`SF-012` (Completed) -> `SF-013` (In Progress)
+`SF-013` (Completed) -> Next: `SF-014`
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -55,12 +55,18 @@ Invoices, Payments, 2-Step COD Reconciliation, SignalR Hub, Notifications, Repor
   - Implemented `FleetService`, `ManifestService`, `TransitService`, `DeliveryService`, `LocalFileStorage` (POD media upload), and `LoggingSmsSender` (delivery OTP dispatch), plus `/api/v1/vehicles/*`, `/api/v1/drivers/*`, `/api/v1/manifests/*`, `/api/v1/transit/*`, `/api/v1/warehouse/receive-destination`, `/api/v1/deliveries/*`, and `/api/v1/proof-of-delivery/*`.
   - Generated & applied EF Core migration `20261202093200_AddFleetManifestTransitAndDelivery` to SQL Server (`ShipFlowDb`) and verified `14/14` backend tests passing (including full happy-path E2E with OTP+signature POD and failed-delivery -> reattempt -> RTO lifecycle).
 
+- Completed Phase 8 (`SF-013`):
+  - Implemented `Invoice`, `InvoiceItem`, `Payment`, `CodTransaction`, and `Notification` entities + EF Core configurations (`UX_Invoices_Company_Number`, `RowVersion`).
+  - Implemented `InvoiceService` (single & consolidated B2B invoicing, HTML/PDF export, void guard), `PaymentAndCodService` (`MockSignedPaymentGateway` checkout & HMAC webhook, 2-step COD branch settlement & shipper remittance), `ReportService`, `NotificationAndSupportService`, `MobileSyncService` (`/api/v1/mobile/bootstrap`, `/api/v1/mobile/sync` with `SYNCED`/`DUPLICATE`/`CONFLICT`), and `LogisticsHub` (`/hubs/logistics` tenant/branch SignalR groups).
+  - Generated & applied EF Core migration `20261202093810_AddBillingCodAndNotifications` to SQL Server (`ShipFlowDb`) and verified `15/15` backend tests passing.
+
 ## Work In Progress
-- Starting `SF-013`: Invoices, Payments, 2-Step COD Reconciliation, SignalR Hubs, Notifications, Reports & Mobile Offline Sync endpoint (`POST /api/v1/mobile/sync`).
+- Phase 8 Gate Complete (entire backend API implemented and verified); ready to begin Phase 9 (`SF-014`: Admin, Customer, and Super Admin React+TS portals).
 
 ## Pending Tasks
-- `SF-013`: Phase 8 — Billing, Invoices, Payments, COD Reconciliation, SignalR, Notifications, Reports, and Mobile Sync backend.
-- `SF-014`..`SF-016`: Phases 9–14 web portals, .NET MAUI mobile app, integration, security, UAT, and go-live.
+- `SF-014`: Phase 9 — Admin Website (24 modules), Customer Website (incl. `/track/:awb`), and Super Admin Portal + frontend tests.
+- `SF-015`: Phase 10 — .NET MAUI Android Mobile App (20 screens, barcode scanning, POD capture, SQLite offline sync).
+- `SF-016`: Phases 11–14 — Cross-app integration, security, UAT, and production go-live.
 
 ## Blockers
 - None for Backend/Web/SQL Server. (Phase 10 Android MAUI builds will verify JDK 17+ and AVD setup per `ENVIRONMENT-SETUP.md`.)
@@ -70,15 +76,15 @@ Invoices, Payments, 2-Step COD Reconciliation, SignalR Hub, Notifications, Repor
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`d70fb2a` (`SF-011` merged on `develop`) — `SF-012` commit pending immediately.
+`314a317` (`SF-012` merged on `develop`) — `SF-013` commit pending immediately.
 
 ## Last Test Results
-- Backend (`dotnet test ShipFlow.sln --no-build`): `14 passed, 0 failed` (Domain + System + Auth/Tenant/Branch + Booking/Rating/PublicTracking + Pickup/Warehouse/Bagging + Full Forward & RTO E2E Lifecycle).
+- Backend (`dotnet test ShipFlow.sln --no-build`): `15 passed, 0 failed` (Domain + System + Auth/Tenant/Branch + Booking/Rating/PublicTracking + Pickup/Warehouse/Bagging + Full Forward/RTO Lifecycle + Consolidated Invoicing, Webhook Payments, 2-Step COD, Mobile Offline Sync & Reports).
 - Web (`npm test` in `web-admin`, `web-customer`, `web-superadmin`): `1 passed` in each portal (`3/3` total), plus `npm run build` succeeded in all 3 portals.
 - Mobile (`dotnet build ShipFlow.Mobile.csproj -f net10.0-windows10.0.19041.0 --no-restore`): `0 errors` (`2` NU1903 warnings).
 
 ## Next Recommended Action
-- Commit `SF-012`, merge into `develop`, and implement `SF-013` (Billing, COD Reconciliation, SignalR, Notifications, Reports, and Mobile Sync API).
+- Approve Phase 8 Gate and proceed with Phase 9 (`SF-014`: Admin Website, Customer Website, and Super Admin Portal).
 
 ## Required Human Approval
-- None until Phase 8 gate (`SF-011`..`SF-013` complete).
+- Phase 8 -> Phase 9 gate confirmation to start building the 3 React + TypeScript web applications (`SF-014`).

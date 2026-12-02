@@ -5,8 +5,10 @@ using Microsoft.OpenApi;
 using Serilog;
 using ShipFlow.Api.Authorization;
 using ShipFlow.Api.Filters;
+using ShipFlow.Api.Hubs;
 using ShipFlow.Api.Middleware;
 using ShipFlow.Application;
+using ShipFlow.Application.ReportingAndSync;
 using ShipFlow.Infrastructure;
 using ShipFlow.Infrastructure.Persistence;
 
@@ -27,7 +29,9 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .WriteTo.File("logs/shipflow-.log", rollingInterval: RollingInterval.Day));
 
 builder.Services.AddApplication();
+builder.Services.AddScoped<IRealtimeNotifier, SignalRRealtimeNotifier>();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
@@ -115,6 +119,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<LogisticsHub>("/hubs/logistics");
 app.MapHealthChecks("/health");
 
 if (!Microsoft.EntityFrameworkCore.EF.IsDesignTime)
