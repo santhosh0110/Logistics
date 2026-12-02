@@ -7,9 +7,9 @@
 
 | Feature ID | Module | Requirement IDs | Task ID | Spec Status | Backend | Web UI | Mobile | Test Verified |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `FEAT-001` | Auth & Refresh Token Rotation | `REQ-AUTH-001` | `SF-009` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
-| `FEAT-002` | Super Admin & Subscriptions | `REQ-SAAS-001..004` | `SF-009` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | N/A | `NOT_STARTED` |
-| `FEAT-003` | Branches, Warehouses, Users, RBAC | `REQ-AUTH-002`, `REQ-ORG-001` | `SF-009` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
+| `FEAT-001` | Auth & Refresh Token Rotation | `REQ-AUTH-001` | `SF-009` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
+| `FEAT-002` | Super Admin & Subscriptions | `REQ-SAAS-001..004` | `SF-009` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | N/A | `COMPLETED` |
+| `FEAT-003` | Branches, Warehouses, Users, RBAC | `REQ-AUTH-002`, `REQ-ORG-001` | `SF-009` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
 | `FEAT-004` | Customers & Address Book | `REQ-CUST-001` | `SF-010` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | N/A | `NOT_STARTED` |
 | `FEAT-005` | Rate Cards & Weight Calculation | `REQ-RATE-001` | `SF-010` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | N/A | `NOT_STARTED` |
 | `FEAT-006` | Booking, AWB & 19-Status State Machine | `REQ-SHIP-001..002` | `SF-010` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | N/A | `NOT_STARTED` |
