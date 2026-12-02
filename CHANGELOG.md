@@ -30,3 +30,10 @@ All notable documentation, specification, architectural, and code changes to **S
 - **Phase 4 (`SF-006`)**: Completed `DATABASE-DESIGN.md`, `ER-DIAGRAM.md`, `DATA-DICTIONARY.md`, and `INDEXING-STRATEGY.md`.
 - **Phase 5 (`SF-007`)**: Completed `API-STANDARDS.md`, `API-ENDPOINTS.md`, `UI-UX-GUIDELINES.md`, `SCREEN-INVENTORY.md`, and `IMPLEMENTATION-PLAN.md`.
 - **Phase 1 / Git (`SF-003`)**: Committed Phases 0–5 specification and architecture baseline to `main` and created `develop` branch.
+
+### Phase 6 — 2026-12-02 (`SF-008`)
+- Scaffolded `ShipFlow.sln` (`.NET 10`): `ShipFlow.Domain`, `ShipFlow.Application`, `ShipFlow.Infrastructure`, `ShipFlow.Api`, and `ShipFlow.Tests`.
+- Added domain base entities (`ITenantEntity`, `AuditableEntity`, `TenantAuditableEntity`), all 19 `ShipmentStatus` states, core domain enums, and HTTP-mapped domain exceptions.
+- Configured `ShipFlowDbContext` (ASP.NET Core Identity + global tenant query filters), `TenantSaveChangesInterceptor`, Serilog, Correlation ID middleware, RFC 7807 `GlobalExceptionHandler`, Swagger/OpenAPI, and `/health` + `/api/v1/system/ping`.
+- Generated and applied EF Core migration `InitialIdentityBaseline` to local SQL Server (`ShipFlowDb`).
+- Scaffolded `src/web-admin`, `src/web-customer`, and `src/web-superadmin` (React 18 + TypeScript + Vite + Vitest) and `src/mobile/ShipFlow.Mobile` (.NET MAUI + `CommunityToolkit.Mvvm` + `sqlite-net-pcl`).
