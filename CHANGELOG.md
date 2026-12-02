@@ -37,3 +37,9 @@ All notable documentation, specification, architectural, and code changes to **S
 - Configured `ShipFlowDbContext` (ASP.NET Core Identity + global tenant query filters), `TenantSaveChangesInterceptor`, Serilog, Correlation ID middleware, RFC 7807 `GlobalExceptionHandler`, Swagger/OpenAPI, and `/health` + `/api/v1/system/ping`.
 - Generated and applied EF Core migration `InitialIdentityBaseline` to local SQL Server (`ShipFlowDb`).
 - Scaffolded `src/web-admin`, `src/web-customer`, and `src/web-superadmin` (React 18 + TypeScript + Vite + Vitest) and `src/mobile/ShipFlow.Mobile` (.NET MAUI + `CommunityToolkit.Mvvm` + `sqlite-net-pcl`).
+
+### Phase 7 — 2026-12-02 (`SF-009`)
+- Added Platform, Organization, and Security entities, `SystemPermissions`, and `SystemRoleTemplates`.
+- Implemented `/api/v1/auth/*` (JWT + SHA-256 refresh token rotation with reuse family revocation, portal-scope enforcement, company & customer registration), `/api/v1/platform/*`, `/api/v1/companies/*`, `/api/v1/subscriptions/*`, `/api/v1/branches/*`, `/api/v1/users/*`, and `/api/v1/roles/*`.
+- Implemented `BranchAccessValidator`, `SubscriptionGuard` (quotas + grace/suspended enforcement), `PermissionAuthorizationHandler`, and `DbInitializer` seeding.
+- Generated & applied EF Core migration `AddPlatformAuthTenantBranchRbac` to local SQL Server (`ShipFlowDb`) and verified `7/7` backend tests passing.
