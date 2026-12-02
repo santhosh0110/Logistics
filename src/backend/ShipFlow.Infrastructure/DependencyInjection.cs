@@ -1,20 +1,35 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using ShipFlow.Application.Common.Interfaces;
+using ShipFlow.Application.Organization;
+using ShipFlow.Application.Platform;
+using ShipFlow.Application.Security;
 using ShipFlow.Infrastructure.Identity;
+using ShipFlow.Infrastructure.Organization;
 using ShipFlow.Infrastructure.Persistence;
 using ShipFlow.Infrastructure.Persistence.Interceptors;
+using ShipFlow.Infrastructure.Platform;
+using ShipFlow.Infrastructure.Security;
 using ShipFlow.Infrastructure.Services;
 
 namespace ShipFlow.Infrastructure;
 
 public static class DependencyInjection
 {
+    private const string DevFallbackSigningKey = "ShipFlow-LocalDev-JWT-Key-Must-Be-Replaced-In-Prod-2026!";
+
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment? environment = null)
     {
         services.AddHttpContextAccessor();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
@@ -51,6 +66,56 @@ public static class DependencyInjection
             .AddRoles<ApplicationRole>()
             .AddEntityFrameworkStores<ShipFlowDbContext>()
             .AddDefaultTokenProviders();
+
+        var jwtOptions = new JwtOptions();
+        configuration.GetSection(JwtOptions.SectionName).Bind(jwtOptions);
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+
+        var signingKey = jwtOptions.SigningKey;
+        if (string.IsNullOrWhiteSpace(signingKey))
+        {
+            if (environment is not null && environment.IsProduction())
+            {
+                throw new InvalidOperationException("Jwt:SigningKey must be configured in Production.");
+            }
+
+            signingKey = DevFallbackSigningKey;
+        }
+
+        if (Encoding.UTF8.GetByteCount(signingKey) < 32)
+        {
+            throw new InvalidOperationException("Jwt:SigningKey must be at least 32 bytes.");
+        }
+
+        services.AddSingleton<IJwtTokenGenerator>(sp =>
+            new JwtTokenGenerator(sp.GetRequiredService<IOptions<JwtOptions>>(), signingKey));
+
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtOptions.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtOptions.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromSeconds(30),
+                    NameClaimType = ClaimTypes.NameIdentifier,
+                    RoleClaimType = ClaimTypes.Role
+                };
+            });
+
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IBranchAccessValidator, BranchAccessValidator>();
+        services.AddScoped<ISubscriptionGuard, SubscriptionGuard>();
+        services.AddScoped<IPlatformService, PlatformService>();
+        services.AddScoped<ICompanyService, CompanyService>();
+        services.AddScoped<IBranchService, BranchService>();
+        services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IRoleManagementService, RoleManagementService>();
 
         return services;
     }
