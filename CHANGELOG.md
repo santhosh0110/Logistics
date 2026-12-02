@@ -48,3 +48,7 @@ All notable documentation, specification, architectural, and code changes to **S
 - Implemented Customers & Address Book (`/api/v1/customers/*`), Service Types, Rate Cards & `WeightRateCalculator` (`/api/v1/rates/*`).
 - Implemented Centralized 19-Status `ShipmentStateMachine`, atomic `AwbGenerator`, `LocalSvgBarcodeGenerator`, `IdempotencyRecord` deduplication, `/api/v1/shipments/*`, and PII-safe `/api/v1/tracking/public/{awb}`.
 - Generated & applied EF Core migration `AddCustomersRatingAndShipments` to local SQL Server (`ShipFlowDb`) and verified `11/11` backend tests passing.
+
+### Phase 8 (`SF-011`) — 2026-12-02
+- Implemented Pickup Requests & Assignments (`/api/v1/pickups/*`), Origin Warehouse Receiving with duplicate scan protection + Sorting (`/api/v1/warehouse/*`), and Bagging/Sealing/Reopen (`/api/v1/bags/*`).
+- Generated & applied EF Core migration `AddPickupWarehouseAndBagging` to local SQL Server (`ShipFlowDb`) and verified `12/12` backend tests passing.

@@ -5,11 +5,14 @@ using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Domain.Common;
 using ShipFlow.Domain.Entities.Customers;
 using ShipFlow.Domain.Entities.Organization;
+using ShipFlow.Domain.Entities.Pickup;
 using ShipFlow.Domain.Entities.Platform;
 using ShipFlow.Domain.Entities.Rating;
 using ShipFlow.Domain.Entities.Security;
 using ShipFlow.Domain.Entities.Shipments;
+using ShipFlow.Domain.Entities.Warehouse;
 using ShipFlow.Infrastructure.Identity;
+using WarehouseEntity = ShipFlow.Domain.Entities.Organization.Warehouse;
 
 namespace ShipFlow.Infrastructure.Persistence;
 
@@ -35,7 +38,7 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
 
     public DbSet<Branch> Branches => Set<Branch>();
-    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<WarehouseEntity> Warehouses => Set<WarehouseEntity>();
     public DbSet<UserBranch> UserBranches => Set<UserBranch>();
 
     public DbSet<Permission> Permissions => Set<Permission>();
@@ -54,6 +57,12 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
     public DbSet<ShipmentDocument> ShipmentDocuments => Set<ShipmentDocument>();
     public DbSet<AwbSequence> AwbSequences => Set<AwbSequence>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
+    public DbSet<PickupRequest> PickupRequests => Set<PickupRequest>();
+    public DbSet<PickupAssignment> PickupAssignments => Set<PickupAssignment>();
+    public DbSet<WarehouseScan> WarehouseScans => Set<WarehouseScan>();
+    public DbSet<Bag> Bags => Set<Bag>();
+    public DbSet<BagShipment> BagShipments => Set<BagShipment>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -117,6 +126,18 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
             else
             {
                 b.Property(s => s.RowVersion).IsConcurrencyToken();
+            }
+        });
+
+        builder.Entity<Bag>(b =>
+        {
+            if (Database.IsSqlServer())
+            {
+                b.Property(x => x.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                b.Property(x => x.RowVersion).IsConcurrencyToken();
             }
         });
     }
