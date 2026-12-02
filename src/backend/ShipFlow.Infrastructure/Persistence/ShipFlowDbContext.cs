@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Domain.Common;
 using ShipFlow.Domain.Entities.Customers;
+using ShipFlow.Domain.Entities.Delivery;
+using ShipFlow.Domain.Entities.Dispatch;
 using ShipFlow.Domain.Entities.Organization;
 using ShipFlow.Domain.Entities.Pickup;
 using ShipFlow.Domain.Entities.Platform;
@@ -63,6 +65,16 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
     public DbSet<WarehouseScan> WarehouseScans => Set<WarehouseScan>();
     public DbSet<Bag> Bags => Set<Bag>();
     public DbSet<BagShipment> BagShipments => Set<BagShipment>();
+
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<Manifest> Manifests => Set<Manifest>();
+    public DbSet<ManifestItem> ManifestItems => Set<ManifestItem>();
+    public DbSet<TransitEvent> TransitEvents => Set<TransitEvent>();
+
+    public DbSet<DeliveryAssignment> DeliveryAssignments => Set<DeliveryAssignment>();
+    public DbSet<DeliveryAttempt> DeliveryAttempts => Set<DeliveryAttempt>();
+    public DbSet<ProofOfDelivery> ProofOfDeliveries => Set<ProofOfDelivery>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -130,6 +142,18 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
         });
 
         builder.Entity<Bag>(b =>
+        {
+            if (Database.IsSqlServer())
+            {
+                b.Property(x => x.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                b.Property(x => x.RowVersion).IsConcurrencyToken();
+            }
+        });
+
+        builder.Entity<Manifest>(b =>
         {
             if (Database.IsSqlServer())
             {

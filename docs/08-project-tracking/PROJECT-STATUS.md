@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
 **Last Updated**: 2026-12-02  
-**Current Phase**: Phase 8 In Progress (`SF-011` Completed -> Starting `SF-012`: Manifest, Transit, Delivery, POD & RTO)  
-**Overall Readiness**: Pickup, Warehouse Receiving & Bagging Verified (`12/12` Tests Pass) — Starting `SF-012`  
+**Current Phase**: Phase 8 In Progress (`SF-012` Completed -> Starting `SF-013`: Billing, COD Reconciliation, SignalR, Notifications & Reports)  
+**Overall Readiness**: Full End-to-End Shipment Lifecycle (`SF-009`..`SF-012`) Verified (`14/14` Tests Pass) — Starting `SF-013`  
 
 ---
 
@@ -18,7 +18,7 @@
 | Phase 5 | UI/UX & API Contracts | `COMPLETED` | AI + Human | API standards, full endpoint inventory, UI/UX guidelines, screen inventory, and implementation plan complete. |
 | Phase 6 | Project Foundation | `COMPLETED` | AI + Human | `ShipFlow.sln`, `web-admin`, `web-customer`, `web-superadmin`, `ShipFlow.Mobile`, Serilog, EF Core + SQL Server (`InitialIdentityBaseline`) verified; 5/5 backend + 3/3 web smoke tests pass. |
 | Phase 7 | Core Backend | `COMPLETED` | Human Owner | `SF-009` & `SF-010` completed & verified (`11/11` backend tests pass; SQL Server `ShipFlowDb` migrated). |
-| Phase 8 | Logistics Operations | `IN_PROGRESS` | Human Owner | `SF-011` (Pickup, Origin Receiving, Sorting, Bagging) completed (`12/12` pass). Starting `SF-012` (Manifest, Dispatch, Transit, Dest Receiving, Delivery, POD, RTO). |
+| Phase 8 | Logistics Operations | `IN_PROGRESS` | Human Owner | `SF-011` & `SF-012` completed (`14/14` backend tests pass). Starting `SF-013` (Billing, Invoices, Payments, COD, SignalR, Notifications, Reports). |
 | Phase 9 | Website Development | `NOT_STARTED` | Human Owner | Admin Website, Customer Website, Super Admin Portal, Billing, Reports. |
 | Phase 10 | Mobile Development | `NOT_STARTED` | Human Owner | .NET MAUI Android app, barcode scanning, POD capture, SQLite offline sync. |
 | Phase 11 | Integration | `NOT_STARTED` | Human Owner | End-to-end cross-app lifecycle, SignalR, notifications, payments. |

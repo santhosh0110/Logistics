@@ -52,3 +52,7 @@ All notable documentation, specification, architectural, and code changes to **S
 ### Phase 8 (`SF-011`) — 2026-12-02
 - Implemented Pickup Requests & Assignments (`/api/v1/pickups/*`), Origin Warehouse Receiving with duplicate scan protection + Sorting (`/api/v1/warehouse/*`), and Bagging/Sealing/Reopen (`/api/v1/bags/*`).
 - Generated & applied EF Core migration `AddPickupWarehouseAndBagging` to local SQL Server (`ShipFlowDb`) and verified `12/12` backend tests passing.
+
+### Phase 8 (`SF-012`) — 2026-12-02
+- Implemented Fleet (`/api/v1/vehicles/*`, `/api/v1/drivers/*`), Manifests & Dispatch (`/api/v1/manifests/*`), Transit Events (`/api/v1/transit/*`), Destination Receiving (`/api/v1/warehouse/receive-destination`), Deliveries & RTO (`/api/v1/deliveries/*`), and Configurable POD + Media Upload (`/api/v1/proof-of-delivery/*`).
+- Generated & applied EF Core migration `AddFleetManifestTransitAndDelivery` to local SQL Server (`ShipFlowDb`) and verified `14/14` backend tests passing.

@@ -10,6 +10,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Customers;
+using ShipFlow.Application.Delivery;
+using ShipFlow.Application.Dispatch;
 using ShipFlow.Application.Organization;
 using ShipFlow.Application.Pickup;
 using ShipFlow.Application.Platform;
@@ -19,6 +21,8 @@ using ShipFlow.Application.Shipments;
 using ShipFlow.Application.Warehouse;
 using ShipFlow.Domain.StateMachine;
 using ShipFlow.Infrastructure.Customers;
+using ShipFlow.Infrastructure.Delivery;
+using ShipFlow.Infrastructure.Dispatch;
 using ShipFlow.Infrastructure.Identity;
 using ShipFlow.Infrastructure.Organization;
 using ShipFlow.Infrastructure.Persistence;
@@ -136,6 +140,13 @@ public static class DependencyInjection
         services.AddScoped<IPickupService, PickupService>();
         services.AddScoped<IWarehouseService, WarehouseService>();
         services.AddScoped<IBaggingService, BaggingService>();
+        services.AddScoped<IFleetService, FleetService>();
+        services.AddScoped<IManifestService, ManifestService>();
+        services.AddScoped<ITransitService, TransitService>();
+        services.AddScoped<IDeliveryService, DeliveryService>();
+        services.AddSingleton<IFileStorage>(_ => new LocalFileStorage());
+        services.AddScoped<ISmsSender, LoggingSmsSender>();
+        services.AddScoped<IEmailSender, LoggingEmailSender>();
 
         return services;
     }
