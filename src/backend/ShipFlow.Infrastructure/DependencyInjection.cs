@@ -11,21 +11,25 @@ using Microsoft.IdentityModel.Tokens;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Customers;
 using ShipFlow.Application.Organization;
+using ShipFlow.Application.Pickup;
 using ShipFlow.Application.Platform;
 using ShipFlow.Application.Rating;
 using ShipFlow.Application.Security;
 using ShipFlow.Application.Shipments;
+using ShipFlow.Application.Warehouse;
 using ShipFlow.Domain.StateMachine;
 using ShipFlow.Infrastructure.Customers;
 using ShipFlow.Infrastructure.Identity;
 using ShipFlow.Infrastructure.Organization;
 using ShipFlow.Infrastructure.Persistence;
 using ShipFlow.Infrastructure.Persistence.Interceptors;
+using ShipFlow.Infrastructure.Pickup;
 using ShipFlow.Infrastructure.Platform;
 using ShipFlow.Infrastructure.Rating;
 using ShipFlow.Infrastructure.Security;
 using ShipFlow.Infrastructure.Services;
 using ShipFlow.Infrastructure.Shipments;
+using ShipFlow.Infrastructure.Warehouse;
 
 namespace ShipFlow.Infrastructure;
 
@@ -129,6 +133,9 @@ public static class DependencyInjection
         services.AddSingleton<IBarcodeGenerator, LocalSvgBarcodeGenerator>();
         services.AddSingleton<IShipmentStateMachine, ShipmentStateMachine>();
         services.AddScoped<IShipmentService, ShipmentService>();
+        services.AddScoped<IPickupService, PickupService>();
+        services.AddScoped<IWarehouseService, WarehouseService>();
+        services.AddScoped<IBaggingService, BaggingService>();
 
         return services;
     }

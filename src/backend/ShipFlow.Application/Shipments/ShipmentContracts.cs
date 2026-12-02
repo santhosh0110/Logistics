@@ -25,7 +25,8 @@ public sealed record BookShipmentRequest(
     AddressPayload ReceiverAddress,
     string PaymentMode,
     decimal CodAmount,
-    IReadOnlyList<EstimatePackageInput> Packages);
+    IReadOnlyList<EstimatePackageInput> Packages,
+    bool RequiresPickup = true);
 
 public sealed record ShipmentPackageDto(
     Guid Id,

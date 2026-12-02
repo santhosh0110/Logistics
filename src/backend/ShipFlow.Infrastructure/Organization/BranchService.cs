@@ -6,6 +6,7 @@ using ShipFlow.Domain.Entities.Organization;
 using ShipFlow.Domain.Enums;
 using ShipFlow.Domain.Exceptions;
 using ShipFlow.Infrastructure.Persistence;
+using WarehouseEntity = ShipFlow.Domain.Entities.Organization.Warehouse;
 
 namespace ShipFlow.Infrastructure.Organization;
 
@@ -142,7 +143,7 @@ public sealed class BranchService : IBranchService
             throw new ConflictDomainException($"Warehouse code '{code}' already exists in branch.", "WAREHOUSE_CODE_EXISTS");
         }
 
-        var warehouse = new Warehouse
+        var warehouse = new WarehouseEntity
         {
             CompanyId = companyId,
             BranchId = branchId,

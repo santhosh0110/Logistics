@@ -14,8 +14,8 @@
 | `FEAT-005` | Rate Cards & Weight Calculation | `REQ-RATE-001` | `SF-010` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | N/A | `COMPLETED` |
 | `FEAT-006` | Booking, AWB & 19-Status State Machine | `REQ-SHIP-001..002` | `SF-010` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | N/A | `COMPLETED` |
 | `FEAT-007` | Public Tracking (`/track/{awb}`) | `REQ-SHIP-003` | `SF-010` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | N/A | `COMPLETED` |
-| `FEAT-008` | Pickup Dispatch & Confirmation | `REQ-PICK-001` | `SF-011` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
-| `FEAT-009` | Origin Receiving, Sorting & Bagging | `REQ-WHSE-001..002` | `SF-011` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
+| `FEAT-008` | Pickup Dispatch & Confirmation | `REQ-PICK-001` | `SF-011` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
+| `FEAT-009` | Origin Receiving, Sorting & Bagging | `REQ-WHSE-001..002` | `SF-011` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
 | `FEAT-010` | Vehicles, Drivers, Manifest, Dispatch, Transit | `REQ-DISP-001`, `REQ-TRNS-001` | `SF-012` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
 | `FEAT-011` | Destination Receiving & Reconciliation | `REQ-DEST-001` | `SF-012` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
 | `FEAT-012` | Delivery, Configurable POD, Failed & RTO | `REQ-DEL-001..002`, `REQ-POD-001` | `SF-012` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |

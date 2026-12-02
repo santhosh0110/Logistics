@@ -12,6 +12,7 @@ using ShipFlow.Domain.Enums;
 using ShipFlow.Domain.Exceptions;
 using ShipFlow.Infrastructure.Identity;
 using ShipFlow.Infrastructure.Persistence;
+using WarehouseEntity = ShipFlow.Domain.Entities.Organization.Warehouse;
 
 namespace ShipFlow.Infrastructure.Security;
 
@@ -162,7 +163,7 @@ public sealed class AuthService : IAuthService
         _dbContext.Branches.Add(initialBranch);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var warehouse = new Warehouse
+        var warehouse = new WarehouseEntity
         {
             CompanyId = company.Id,
             BranchId = initialBranch.Id,
