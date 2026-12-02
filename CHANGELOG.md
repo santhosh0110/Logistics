@@ -60,3 +60,9 @@ All notable documentation, specification, architectural, and code changes to **S
 ### Phase 8 (`SF-013`) — 2026-12-02
 - Implemented Invoices (`/api/v1/invoices/*`), Payments & 2-Step COD Reconciliation (`/api/v1/payments/*`), Reports & Audit Logs (`/api/v1/reports/*`), Notifications & Support (`/api/v1/notifications/*`, `/api/v1/support/*`), Mobile Sync (`/api/v1/mobile/*`), and SignalR `/hubs/logistics`.
 - Generated & applied EF Core migration `AddBillingCodAndNotifications` to local SQL Server (`ShipFlowDb`) and verified `15/15` backend tests passing.
+
+### Phase 9 (`SF-014`) — 2026-12-02
+- Implemented `src/web-superadmin` (6 modules: Login, Platform Dashboard, Company Onboarding & Lifecycle Approval/Suspend/Reactivate, Subscription Plans, System Health, Support Tickets).
+- Implemented `src/web-customer` (9 modules + public tracking `/track/:awb`: Public AWB Tracker, Customer Auth, Dashboard, Book & Rate Calculator, Shipments & Timeline, Address Book, Invoices & Mock Checkout, Support Tickets & Notifications).
+- Implemented `src/web-admin` (24 modules: Auth & Company Onboarding, Live KPI Dashboard with SignalR `/hubs/logistics`, Company/Branches/Users/Roles, Customers, Booking/Shipments Drawer, Pickups, Warehouse Receive/Sort/Discrepancies, Bags/Sealing, Fleet Vehicles & Drivers, Manifests/Dispatch/Inbound Receive, Transit Checkpoints, Deliveries & Configurable POD/Failed/RTO, Rate Cards, Invoices, Payments & 2-Step COD Reconciliation, Reports, Notifications, Settings, and Audit Logs).
+- Verified TypeScript (`strict: true`) production builds (`npm run build`) and Vitest suites (`6/6` passed: `3` admin, `2` customer, `1` superadmin).

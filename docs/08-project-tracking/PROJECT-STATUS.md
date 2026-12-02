@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
 **Last Updated**: 2026-12-02  
-**Current Phase**: Phase 8 Completed — Ready for Phase 9 (Website Development: Admin, Customer & Super Admin Portals)  
-**Overall Readiness**: Complete Modular Monolith Backend (`SF-009`..`SF-013`) Verified (`15/15` Tests Pass) — Ready for Phase 9 (`SF-014`)  
+**Current Phase**: Phase 9 Completed — Ready for Phase 10 (.NET MAUI Mobile App `SF-015`)  
+**Overall Readiness**: Backend (`SF-009`..`SF-013`) + All 3 React/TypeScript Web Portals (`SF-014`) Verified — Ready for Phase 10 (`SF-015`)  
 
 ---
 
@@ -19,7 +19,7 @@
 | Phase 6 | Project Foundation | `COMPLETED` | AI + Human | `ShipFlow.sln`, `web-admin`, `web-customer`, `web-superadmin`, `ShipFlow.Mobile`, Serilog, EF Core + SQL Server (`InitialIdentityBaseline`) verified; 5/5 backend + 3/3 web smoke tests pass. |
 | Phase 7 | Core Backend | `COMPLETED` | Human Owner | `SF-009` & `SF-010` completed & verified (`11/11` backend tests pass; SQL Server `ShipFlowDb` migrated). |
 | Phase 8 | Logistics Operations | `COMPLETED` | Human Owner | `SF-011`..`SF-013` completed & verified (`15/15` backend tests pass; all 23 API groups + SignalR Hub + SQL Server `ShipFlowDb` migrated). |
-| Phase 9 | Website Development | `NOT_STARTED` | Human Owner | `SF-014`: Admin Website (24 modules), Customer Website (incl. `/track/:awb`), and Super Admin Portal. |
+| Phase 9 | Website Development | `COMPLETED` | Human Owner | `SF-014`: Admin Website (24 modules), Customer Website (9 modules + `/track/:awb`), and Super Admin Portal (6 modules); TS builds + `6/6` Vitest tests pass. |
 | Phase 10 | Mobile Development | `NOT_STARTED` | Human Owner | .NET MAUI Android app, barcode scanning, POD capture, SQLite offline sync. |
 | Phase 11 | Integration | `NOT_STARTED` | Human Owner | End-to-end cross-app lifecycle, SignalR, notifications, payments. |
 | Phase 12 | Quality & Security | `NOT_STARTED` | Human Owner | Regression, performance, cross-tenant isolation, branch auth, backup/recovery. |

@@ -1,38 +1,78 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, ProtectedRoute } from './auth/AuthContext';
+import { AdminLayout } from './components/AdminLayout';
+import { AdminDashboardPage, AdminLoginPage, RegisterCompanyPage } from './pages/AuthAndDashboardPages';
+import {
+  AdminAuditLogsPage,
+  AdminDeliveriesPage,
+  AdminInvoicesPage,
+  AdminNotificationsPage,
+  AdminPaymentsAndCodPage,
+  AdminRatesPage,
+  AdminReportsPage,
+  AdminSettingsPage,
+} from './pages/DeliveryBillingAndAdminPages';
+import { BranchesPage, CompanyPage, CustomersPage, RolesPage, UsersPage } from './pages/OrgAndCustomerPages';
+import { AdminBookShipmentPage, AdminPickupsPage, AdminShipmentsPage } from './pages/ShipmentAndPickupPages';
+import {
+  AdminBagsPage,
+  AdminDispatchPage,
+  AdminDriversPage,
+  AdminManifestsPage,
+  AdminTransitPage,
+  AdminVehiclesPage,
+  AdminWarehousePage,
+} from './pages/WarehouseAndDispatchPages';
+import './styles/tokens.css';
 
-function AdminLanding() {
-  return (
-    <main style={{ padding: '2rem', maxWidth: '960px', margin: '0 auto' }}>
-      <header style={{ borderBottom: '1px solid var(--sf-border)', paddingBottom: '1rem' }}>
-        <h1 style={{ color: 'var(--sf-brand-primary)', margin: 0 }}>ShipFlow Admin Portal</h1>
-        <p style={{ color: 'var(--sf-text-muted)', marginTop: '0.5rem' }}>
-          Multi-tenant logistics operations control tower (24 operational modules).
-        </p>
-      </header>
-      <section
-        style={{
-          marginTop: '1.5rem',
-          padding: '1.25rem',
-          background: 'var(--sf-bg-surface)',
-          border: '1px solid var(--sf-border)',
-          borderRadius: '0.5rem',
-        }}
-      >
-        <p style={{ margin: 0 }}>
-          Foundation ready. Authentication, branch switcher, and shipment lifecycle modules will connect in Phases 7–9.
-        </p>
-      </section>
-    </main>
-  );
-}
+const queryClient = new QueryClient();
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<AdminLanding />} />
-      </Routes>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<AdminLoginPage />} />
+            <Route path="/register-company" element={<RegisterCompanyPage />} />
+            <Route
+              element={
+                <ProtectedRoute>
+                  <AdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/" element={<AdminDashboardPage />} />
+              <Route path="/book" element={<AdminBookShipmentPage />} />
+              <Route path="/shipments" element={<AdminShipmentsPage />} />
+              <Route path="/pickups" element={<AdminPickupsPage />} />
+              <Route path="/warehouse" element={<AdminWarehousePage />} />
+              <Route path="/bags" element={<AdminBagsPage />} />
+              <Route path="/manifests" element={<AdminManifestsPage />} />
+              <Route path="/dispatch" element={<AdminDispatchPage />} />
+              <Route path="/transit" element={<AdminTransitPage />} />
+              <Route path="/deliveries" element={<AdminDeliveriesPage />} />
+              <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/vehicles" element={<AdminVehiclesPage />} />
+              <Route path="/drivers" element={<AdminDriversPage />} />
+              <Route path="/rates" element={<AdminRatesPage />} />
+              <Route path="/invoices" element={<AdminInvoicesPage />} />
+              <Route path="/payments" element={<AdminPaymentsAndCodPage />} />
+              <Route path="/reports" element={<AdminReportsPage />} />
+              <Route path="/company" element={<CompanyPage />} />
+              <Route path="/branches" element={<BranchesPage />} />
+              <Route path="/users" element={<UsersPage />} />
+              <Route path="/roles" element={<RolesPage />} />
+              <Route path="/notifications" element={<AdminNotificationsPage />} />
+              <Route path="/settings" element={<AdminSettingsPage />} />
+              <Route path="/audit-logs" element={<AdminAuditLogsPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
 
