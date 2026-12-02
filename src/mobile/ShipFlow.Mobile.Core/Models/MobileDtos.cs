@@ -27,7 +27,7 @@ public sealed record AuthTokenResponse(
     UserProfileDto User);
 
 public sealed record CompanySettingDto(
-    int VolumetricDivisor,
+    decimal VolumetricDivisor,
     string TaxProfileName,
     decimal TaxRatePercent,
     int MaxDeliveryAttempts,

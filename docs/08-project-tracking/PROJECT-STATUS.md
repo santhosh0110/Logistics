@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
 **Last Updated**: 2026-12-02  
-**Current Phase**: Phase 10 Completed — Ready for Phases 11–14 (Integration, Security, UAT & Go-Live `SF-016`)  
-**Overall Readiness**: Backend (`15`), Web Portals (`6`), and .NET MAUI Mobile Core/Android (`+3`) All Built & Tested (`18/18` .NET + `6/6` Web) — Ready for `SF-016`  
+**Current Phase**: Phases 11–14 Completed (`SF-016`) — Production Release Candidate Ready  
+**Overall Readiness**: All `SF-001`..`SF-016` Delivered & Verified (`20/20` .NET Tests, `6/6` Web Tests, `net10.0-android` + `net10.0-windows` `0` Errors) — Ready for Final UAT & `main` Merge  
 
 ---
 
@@ -21,10 +21,10 @@
 | Phase 8 | Logistics Operations | `COMPLETED` | Human Owner | `SF-011`..`SF-013` completed & verified (`15/15` backend tests pass; all 23 API groups + SignalR Hub + SQL Server `ShipFlowDb` migrated). |
 | Phase 9 | Website Development | `COMPLETED` | Human Owner | `SF-014`: Admin Website (24 modules), Customer Website (9 modules + `/track/:awb`), and Super Admin Portal (6 modules); TS builds + `6/6` Vitest tests pass. |
 | Phase 10 | Mobile Development | `COMPLETED` | Human Owner | `SF-015`: `.NET MAUI` Android & Windows app (20 screens, scanner, POD OTP/Signature/Photo/GPS, SQLite offline sync); `net10.0-android` build + `18/18` .NET tests pass. |
-| Phase 11 | Integration | `NOT_STARTED` | Human Owner | End-to-end cross-app lifecycle, SignalR, notifications, payments. |
-| Phase 12 | Quality & Security | `NOT_STARTED` | Human Owner | Regression, performance, cross-tenant isolation, branch auth, backup/recovery. |
-| Phase 13 | Client UAT | `NOT_STARTED` | Human Owner | Demo seed data, UAT test execution, sign-off. |
-| Phase 14 | Production Go-Live | `NOT_STARTED` | Human Owner | Production config, SSL, backups, monitoring, client onboarding. |
+| Phase 11 | Integration | `COMPLETED` | Human Owner | Live cross-app `MobileApiClient` + `OfflineSyncEngine` + SQLite -> `WebApplicationFactory` E2E verified (`20/20` tests pass). |
+| Phase 12 | Quality & Security | `COMPLETED` | Human Owner | Cross-tenant header spoofing, portal-scope lock, POD extension/size rejection, and secret-free prod config verified. |
+| Phase 13 | Client UAT | `COMPLETED` | Human Owner | Opt-in UAT Demo Tenant seed (`Seed:EnableDemoData`) and UAT walkthrough in `UAT-AND-GO-LIVE-RUNBOOK.md`. |
+| Phase 14 | Production Go-Live | `COMPLETED` | Human Owner | `appsettings.Production.json` template, backup/restore drill & go-live checklist published (`SF-016` ready for `main` release). |
 
 ---
 

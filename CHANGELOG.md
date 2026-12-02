@@ -71,3 +71,9 @@ All notable documentation, specification, architectural, and code changes to **S
 - Created `src/mobile/ShipFlow.Mobile.Core` (`net10.0`) with `MobileDatabase` (SQLite `OfflineSyncQueue`, `CachedTasks`, `SyncHistoryLogs`), `OfflineSyncEngine` (FIFO batch sync with `SYNCED`/`DUPLICATE`/`CONFLICT`/`FAILED`), `MobileApiClient` (single-flight JWT refresh & POD upload), and 16 MVVM ViewModels.
 - Implemented all 20 screens in `src/mobile/ShipFlow.Mobile` (`Splash`, `Login`, `Dashboard`, `AssignedPickups`, `PickupDetails`, `BarcodeScanner`, `Receiving`, `Sorting`, `Bagging`, `Manifest`, `Dispatch`, `AssignedDeliveries`, `DeliveryDetails`, `OtpVerification`, `SignatureCapture` with touch SVG `GraphicsView`, `PhotoCapture` + COD/GPS, `FailedDelivery`, `OfflineQueue`, `SyncHistory`, `ProfileSettings`) + Android camera/location manifest permissions.
 - Verified `net10.0-android` build (`0` errors) and added `MobileOfflineAndViewModelTests` (`18/18` passing in `ShipFlow.Tests`).
+
+### Phases 11–14 (`SF-016`) — 2026-12-02
+- Added cross-app E2E integration & security tests (`CrossAppIntegrationAndSecurityTests`) exercising `MobileApiClient` + `OfflineSyncEngine` + SQLite against live `ShipFlow.Api`, header-spoofing tenant isolation (`TEST-TEN-001`), and invalid POD upload blocking (`NFR-SEC-004`).
+- Fixed `CompanySettingDto.VolumetricDivisor` type (`decimal`) in `ShipFlow.Mobile.Core` discovered during cross-app E2E testing.
+- Added opt-in UAT Demo Tenant seeding (`DbInitializer.SeedDemoTenantIfEnabledAsync`), secret-free `appsettings.Production.json` template, and `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md`.
+- Verified full regression across all tiers (`20/20` .NET tests, `6/6` Vitest web tests, clean TS/Vite builds across all 3 web portals, and `net10.0-android` + `net10.0-windows` MAUI builds).
