@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>NU1903</WarningsNotAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +28,7 @@
     <ProjectReference Include="..\..\src\backend\ShipFlow.Application\ShipFlow.Application.csproj" />
     <ProjectReference Include="..\..\src\backend\ShipFlow.Infrastructure\ShipFlow.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\backend\ShipFlow.Api\ShipFlow.Api.csproj" />
+    <ProjectReference Include="..\..\src\mobile\ShipFlow.Mobile.Core\ShipFlow.Mobile.Core.csproj" />
   </ItemGroup>
 
 </Project>

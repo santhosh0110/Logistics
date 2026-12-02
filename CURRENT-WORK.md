@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 9 Completed — Ready for Phase 10 (.NET MAUI Mobile App `SF-015`)
+Phase 10 Completed — Ready for Phase 11–14 (Cross-App Integration, Security, UAT & Production Go-Live `SF-016`)
 
 ## Current Module
-Web Portals Verified (`SF-014`: Admin 24 modules, Customer 9 modules + `/track/:awb`, Super Admin 6 modules) -> Next: Phase 10 Mobile App (`SF-015`)
+.NET MAUI Mobile App Verified (`SF-015`: 20 Screens, SQLite Offline Sync & Idempotency Engine, Touch Signature Pad, POD Media Capture) -> Next: Integration, Security & UAT (`SF-016`)
 
 ## Current Task ID
-`SF-014` (Completed) -> Next: `SF-015`
+`SF-015` (Completed) -> Next: `SF-016`
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -65,30 +65,34 @@ Web Portals Verified (`SF-014`: Admin 24 modules, Customer 9 modules + `/track/:
   - Implemented `src/web-customer` (9 modules + `/track/:awb`: PII-safe Public AWB Tracking, Login, Registration, Dashboard, Book & Rate Calculator, Shipments & Timeline, Address Book, Invoices & Mock Checkout, Support & Notifications).
   - Implemented `src/web-admin` (24 modules: Login, Company Onboarding, SignalR Live KPI Dashboard, Company, Branches, Users, Roles, Customers, Book Shipment, Shipments Drawer, Pickups, Warehouse Receive/Sort/Discrepancies, Bags/Sealing/Reopen, Fleet Vehicles & Drivers, Manifests, Dispatch & Inbound Receive, Transit Checkpoints, Deliveries & POD/Fail/Reattempt/RTO, Rate Cards, Invoices, Payments & 2-Step COD Reconciliation, Reports, Notifications, Settings, and Audit Logs).
 
+- Completed Phase 10 (`SF-015`):
+  - Implemented `src/mobile/ShipFlow.Mobile.Core` (`net10.0`) with `MobileDatabase` (SQLite `OfflineSyncQueue`, `CachedTasks`, `SyncHistoryLogs`), `OfflineSyncEngine` (FIFO queue, `SYNCED`/`DUPLICATE`/`CONFLICT`/`FAILED` idempotency handling), `MobileApiClient` (single-flight JWT refresh + POD media upload), and 16 MVVM ViewModels (`CommunityToolkit.Mvvm`).
+  - Implemented all 20 screens in `src/mobile/ShipFlow.Mobile` (`net10.0-android` + `net10.0-windows10.0.19041.0`): Splash, Login, Dashboard, Pickups, Pickup Details, Barcode Scanner, Receiving (Origin/Destination), Sorting, Bagging/Sealing/Unbag, Manifest, Dispatch & Transit GPS Checkpoints, Deliveries, Delivery Details (Maps + Dialer), OTP Verification, Touch Signature Pad (`GraphicsView` SVG capture), Photo POD + COD Collection, Failed Delivery, Offline Queue, Sync History, and Profile & Settings.
+  - Added mobile SQLite offline sync & ViewModel xUnit tests (`MobileOfflineAndViewModelTests`) bringing `ShipFlow.Tests` to `18/18` passing.
+
 ## Work In Progress
-- Phase 9 Gate Complete (all 3 React + TypeScript portals built and tested); ready for Phase 10 (`SF-015`: .NET MAUI Android Mobile App).
+- Phase 10 Gate Complete (Backend, 3 Web Portals, and .NET MAUI Android Mobile App implemented and verified); ready for Phase 11 (`SF-016`: Cross-App Integration, Security, UAT & Production Go-Live).
 
 ## Pending Tasks
-- `SF-015`: Phase 10 — .NET MAUI Android Mobile App (20 screens, barcode scanning, POD capture, SQLite offline sync).
 - `SF-016`: Phases 11–14 — Cross-app integration, security, UAT, and production go-live.
 
 ## Blockers
-- None for Backend/Web/SQL Server. (Phase 10 Android MAUI builds will verify JDK 17+ and AVD setup per `ENVIRONMENT-SETUP.md`.)
+- None.
 
 ## Known Issues
-- `ShipFlow.Mobile` transitive `SQLitePCLRaw.lib.e_sqlite3` `2.1.11` emits `NU1903` advisory warning (GHSA-2m69-gcr7-jv3q); tracked for Phase 10 evaluation.
+- `ShipFlow.Mobile` & `ShipFlow.Mobile.Core` transitive `SQLitePCLRaw.lib.e_sqlite3` `2.1.11` emits `NU1903` advisory warning (GHSA-2m69-gcr7-jv3q); tracked via `<WarningsNotAsErrors>NU1903</WarningsNotAsErrors>` for dependency upgrade evaluation.
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`fd45400` (`SF-013` merged on `develop`) — `SF-014` merge commit pending immediately.
+`673a04f` (`SF-014` merged on `develop`) — `SF-015` merge commit pending immediately.
 
 ## Last Test Results
-- Backend (`dotnet test ShipFlow.sln --no-build`): `15 passed, 0 failed` (verified in `SF-013`).
+- Backend + Mobile Core (`dotnet test tests/ShipFlow.Tests/ShipFlow.Tests.csproj`): `18 passed, 0 failed` (`15` backend tests + `3` SQLite offline sync & ViewModel tests).
 - Web (`npm run build` + `npm test` in `web-admin`, `web-customer`, `web-superadmin`): `0` TS/Vite errors and `6/6` Vitest tests pass (`3` admin, `2` customer, `1` superadmin).
-- Mobile (`dotnet build ShipFlow.Mobile.csproj -f net10.0-windows10.0.19041.0 --no-restore`): `0 errors` (`2` NU1903 warnings).
+- Mobile (`dotnet build src/mobile/ShipFlow.Mobile/ShipFlow.Mobile.csproj -f net10.0-android`): `0 errors` (`NU1903` advisory warnings only).
 
 ## Next Recommended Action
-- Approve Phase 9 Gate and proceed with Phase 10 (`SF-015`: .NET MAUI Android Mobile App).
+- Approve Phase 10 Gate and proceed with Phase 11–14 (`SF-016`: End-to-End Integration, Security Verification, UAT Seed/Runbook & Release Readiness).
 
 ## Required Human Approval
-- Phase 9 -> Phase 10 gate confirmation to begin `.NET MAUI` Mobile App implementation (`SF-015`).
+- Phase 10 -> Phase 11–14 gate confirmation to begin final system integration, security audit, and UAT preparation (`SF-016`).
