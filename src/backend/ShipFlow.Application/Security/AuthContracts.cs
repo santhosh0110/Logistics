@@ -83,6 +83,7 @@ public interface ISubscriptionGuard
     Task EnsureOperationalWriteAllowedAsync(Guid companyId, bool isNewBooking = false, CancellationToken cancellationToken = default);
     Task EnsureBranchQuotaAvailableAsync(Guid companyId, CancellationToken cancellationToken = default);
     Task EnsureUserQuotaAvailableAsync(Guid companyId, CancellationToken cancellationToken = default);
+    Task EnsureMonthlyShipmentQuotaAvailableAsync(Guid companyId, CancellationToken cancellationToken = default);
 }
 
 public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
