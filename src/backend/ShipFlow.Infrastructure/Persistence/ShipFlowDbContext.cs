@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Domain.Common;
+using ShipFlow.Domain.Entities.Billing;
 using ShipFlow.Domain.Entities.Customers;
 using ShipFlow.Domain.Entities.Delivery;
 using ShipFlow.Domain.Entities.Dispatch;
+using ShipFlow.Domain.Entities.Notifications;
 using ShipFlow.Domain.Entities.Organization;
 using ShipFlow.Domain.Entities.Pickup;
 using ShipFlow.Domain.Entities.Platform;
@@ -75,6 +77,12 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
     public DbSet<DeliveryAssignment> DeliveryAssignments => Set<DeliveryAssignment>();
     public DbSet<DeliveryAttempt> DeliveryAttempts => Set<DeliveryAttempt>();
     public DbSet<ProofOfDelivery> ProofOfDeliveries => Set<ProofOfDelivery>();
+
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<CodTransaction> CodTransactions => Set<CodTransaction>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -154,6 +162,18 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
         });
 
         builder.Entity<Manifest>(b =>
+        {
+            if (Database.IsSqlServer())
+            {
+                b.Property(x => x.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                b.Property(x => x.RowVersion).IsConcurrencyToken();
+            }
+        });
+
+        builder.Entity<Invoice>(b =>
         {
             if (Database.IsSqlServer())
             {

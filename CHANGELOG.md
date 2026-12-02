@@ -56,3 +56,7 @@ All notable documentation, specification, architectural, and code changes to **S
 ### Phase 8 (`SF-012`) — 2026-12-02
 - Implemented Fleet (`/api/v1/vehicles/*`, `/api/v1/drivers/*`), Manifests & Dispatch (`/api/v1/manifests/*`), Transit Events (`/api/v1/transit/*`), Destination Receiving (`/api/v1/warehouse/receive-destination`), Deliveries & RTO (`/api/v1/deliveries/*`), and Configurable POD + Media Upload (`/api/v1/proof-of-delivery/*`).
 - Generated & applied EF Core migration `AddFleetManifestTransitAndDelivery` to local SQL Server (`ShipFlowDb`) and verified `14/14` backend tests passing.
+
+### Phase 8 (`SF-013`) — 2026-12-02
+- Implemented Invoices (`/api/v1/invoices/*`), Payments & 2-Step COD Reconciliation (`/api/v1/payments/*`), Reports & Audit Logs (`/api/v1/reports/*`), Notifications & Support (`/api/v1/notifications/*`, `/api/v1/support/*`), Mobile Sync (`/api/v1/mobile/*`), and SignalR `/hubs/logistics`.
+- Generated & applied EF Core migration `AddBillingCodAndNotifications` to local SQL Server (`ShipFlowDb`) and verified `15/15` backend tests passing.

@@ -145,10 +145,10 @@ public sealed class EndToEndLifecycleTests : IClassFixture<ShipFlowWebApplicatio
             new CompletePodRequest("Receiver Two", otpCode, media.StoragePath, null, 42.3601m, -71.0589m));
         podRes.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        // BR-FIN-001: Shipment is DELIVERED while PaymentStatus stays COD_PENDING
+        // BR-FIN-001: Shipment is DELIVERED while PaymentStatus reflects COD collection (not PAID/settled)
         var finalShipment = (await ownerClient.GetFromJsonAsync<ShipmentDto>($"/api/v1/shipments/{shipment.Id}", JsonOptions))!;
         finalShipment.CurrentStatus.Should().Be("DELIVERED");
-        finalShipment.PaymentStatus.Should().Be("COD_PENDING");
+        finalShipment.PaymentStatus.Should().Be("COD_COLLECTED");
         finalShipment.DeliveredAtUtc.Should().NotBeNull();
     }
 

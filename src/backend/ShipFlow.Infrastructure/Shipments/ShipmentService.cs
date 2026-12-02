@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Common.Models;
 using ShipFlow.Application.Rating;
+using ShipFlow.Application.ReportingAndSync;
 using ShipFlow.Application.Security;
 using ShipFlow.Application.Shipments;
 using ShipFlow.Domain.Constants;
@@ -30,6 +31,7 @@ public sealed class ShipmentService : IShipmentService
     private readonly IAwbGenerator _awbGenerator;
     private readonly IBarcodeGenerator _barcodeGenerator;
     private readonly IDateTimeProvider _dateTimeProvider;
+    private readonly IRealtimeNotifier _realtimeNotifier;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -42,7 +44,8 @@ public sealed class ShipmentService : IShipmentService
         IShipmentStateMachine stateMachine,
         IAwbGenerator awbGenerator,
         IBarcodeGenerator barcodeGenerator,
-        IDateTimeProvider dateTimeProvider)
+        IDateTimeProvider dateTimeProvider,
+        IRealtimeNotifier realtimeNotifier)
     {
         _dbContext = dbContext;
         _currentTenantService = currentTenantService;
@@ -53,6 +56,7 @@ public sealed class ShipmentService : IShipmentService
         _awbGenerator = awbGenerator;
         _barcodeGenerator = barcodeGenerator;
         _dateTimeProvider = dateTimeProvider;
+        _realtimeNotifier = realtimeNotifier;
     }
 
     private Guid RequireCompanyId() =>
@@ -346,6 +350,10 @@ public sealed class ShipmentService : IShipmentService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+
+        await _realtimeNotifier.PublishShipmentStatusUpdatedAsync(
+            companyId, origin.Id, shipment.Id, shipment.AwbNumber, shipment.CurrentStatus.ToString(), cancellationToken);
+        await _realtimeNotifier.PublishDashboardKpiChangedAsync(companyId, cancellationToken);
 
         return dto;
     }

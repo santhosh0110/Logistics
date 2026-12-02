@@ -8,6 +8,7 @@ using ShipFlow.Application.Delivery;
 using ShipFlow.Application.Security;
 using ShipFlow.Application.Shipments;
 using ShipFlow.Domain.Constants;
+using ShipFlow.Domain.Entities.Billing;
 using ShipFlow.Domain.Entities.Delivery;
 using ShipFlow.Domain.Entities.Security;
 using ShipFlow.Domain.Entities.Shipments;
@@ -507,6 +508,34 @@ public sealed class DeliveryService : IDeliveryService
 
         _dbContext.ProofOfDeliveries.Add(pod);
         _dbContext.ShipmentTrackings.Add(transition.TrackingEntry);
+
+        if (shipment.PaymentMode == PaymentMode.COD)
+        {
+            var collected = request.CodCollectedAmount ?? shipment.CodAmount;
+            if (collected < shipment.CodAmount)
+            {
+                throw new ValidationDomainException(
+                    $"Collected COD amount ({collected:0.00}) cannot be less than expected ({shipment.CodAmount:0.00}).");
+            }
+
+            var method = string.IsNullOrWhiteSpace(request.CodCollectionMethod)
+                ? "CASH"
+                : request.CodCollectionMethod.Trim().ToUpperInvariant();
+
+            _dbContext.CodTransactions.Add(new CodTransaction
+            {
+                CompanyId = companyId,
+                ShipmentId = shipment.Id,
+                ExpectedCodAmount = shipment.CodAmount,
+                CollectedAmount = decimal.Round(collected, 2, MidpointRounding.AwayFromZero),
+                CollectionMethod = method,
+                CollectedByUserId = actorId,
+                CollectedAtUtc = utcNow,
+                CodStatus = CodStatus.COLLECTED_BY_AGENT
+            });
+
+            shipment.PaymentStatus = PaymentStatus.COD_COLLECTED;
+        }
 
         var dto = new ProofOfDeliveryDto(
             pod.Id, pod.ShipmentId, shipment.AwbNumber, pod.ReceiverName, pod.OtpVerified,

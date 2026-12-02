@@ -19,6 +19,6 @@
 | `FEAT-010` | Vehicles, Drivers, Manifest, Dispatch, Transit | `REQ-DISP-001`, `REQ-TRNS-001` | `SF-012` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
 | `FEAT-011` | Destination Receiving & Reconciliation | `REQ-DEST-001` | `SF-012` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
 | `FEAT-012` | Delivery, Configurable POD, Failed & RTO | `REQ-DEL-001..002`, `REQ-POD-001` | `SF-012` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
-| `FEAT-013` | Invoices, Payments & 2-Step COD | `REQ-BILL-001`, `REQ-PAY-001` | `SF-013` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
-| `FEAT-014` | SignalR, Notifications, Reports & Audit | `REQ-RT-001`, `REQ-REP-001` | `SF-013` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` | `NOT_STARTED` |
-| `FEAT-015` | Mobile SQLite Offline Sync & Idempotency | `REQ-MOB-001` | `SF-015` | `COMPLETED` | `NOT_STARTED` | N/A | `NOT_STARTED` | `NOT_STARTED` |
+| `FEAT-013` | Invoices, Payments & 2-Step COD | `REQ-BILL-001`, `REQ-PAY-001` | `SF-013` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
+| `FEAT-014` | SignalR, Notifications, Reports & Audit | `REQ-RT-001`, `REQ-REP-001` | `SF-013` | `COMPLETED` | `COMPLETED` | `NOT_STARTED` | `NOT_STARTED` | `COMPLETED` |
+| `FEAT-015` | Mobile SQLite Offline Sync & Idempotency | `REQ-MOB-001` | `SF-015` | `COMPLETED` | `COMPLETED` | N/A | `NOT_STARTED` | `COMPLETED` |
