@@ -140,5 +140,129 @@ public static class DbInitializer
                 }
             }
         }
+
+        await SeedDemoTenantIfEnabledAsync(dbContext, userManager, configuration, cancellationToken);
+    }
+
+    private static async Task SeedDemoTenantIfEnabledAsync(
+        ShipFlowDbContext dbContext,
+        UserManager<ApplicationUser> userManager,
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        if (!string.Equals(configuration["Seed:EnableDemoData"], "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var demoEmail = configuration["Seed:DemoAdminEmail"];
+        var demoPassword = configuration["Seed:DemoAdminPassword"];
+        if (string.IsNullOrWhiteSpace(demoEmail) || string.IsNullOrWhiteSpace(demoPassword))
+        {
+            return;
+        }
+
+        if (await dbContext.Companies.AnyAsync(c => c.CompanyCode == "DEMO-APEX", cancellationToken))
+        {
+            return;
+        }
+
+        var growthPlan = await dbContext.SubscriptionPlans.FirstOrDefaultAsync(p => p.Code == "GROWTH", cancellationToken);
+        if (growthPlan is null)
+        {
+            return;
+        }
+
+        var company = new Company
+        {
+            CompanyCode = "DEMO-APEX",
+            LegalName = "Apex Courier Demo Pvt Ltd",
+            DisplayName = "Apex Courier Demo",
+            AwbPrefix = "APX",
+            ContactEmail = demoEmail.Trim(),
+            ContactPhone = "+15550199",
+            Country = "US",
+            CurrencyCode = "USD",
+            Status = CompanyStatus.ACTIVE
+        };
+        dbContext.Companies.Add(company);
+        dbContext.CompanySettings.Add(new CompanySetting { CompanyId = company.Id });
+        dbContext.CompanySubscriptions.Add(new CompanySubscription
+        {
+            CompanyId = company.Id,
+            PlanId = growthPlan.Id,
+            BillingCycle = BillingCycle.MONTHLY,
+            Status = SubscriptionStatus.ACTIVE,
+            StartDateUtc = DateTime.UtcNow,
+            EndDateUtc = DateTime.UtcNow.AddMonths(1),
+            NextBillingAmount = growthPlan.MonthlyPrice
+        });
+
+        var originBranch = new ShipFlow.Domain.Entities.Organization.Branch
+        {
+            CompanyId = company.Id,
+            BranchCode = "HQ01",
+            Name = "Apex Central Hub",
+            BranchType = BranchType.HUB,
+            AddressLine = "100 Logistics Pkwy",
+            City = "Chicago",
+            State = "IL",
+            PostalCode = "60601",
+            ZoneCode = "DEFAULT",
+            TimeZoneId = "America/Chicago",
+            IsActive = true
+        };
+        var destBranch = new ShipFlow.Domain.Entities.Organization.Branch
+        {
+            CompanyId = company.Id,
+            BranchCode = "NYC01",
+            Name = "Newark Gateway",
+            BranchType = BranchType.DESTINATION,
+            AddressLine = "200 Port Blvd",
+            City = "Newark",
+            State = "NJ",
+            PostalCode = "07102",
+            ZoneCode = "DEFAULT",
+            TimeZoneId = "America/New_York",
+            IsActive = true
+        };
+        dbContext.Branches.AddRange(originBranch, destBranch);
+
+        var adminRole = new ApplicationRole
+        {
+            Id = Guid.CreateVersion7(),
+            CompanyId = company.Id,
+            Name = SystemRoleTemplates.CompanyOwner,
+            NormalizedName = $"{company.CompanyCode}:{SystemRoleTemplates.CompanyOwner}".ToUpperInvariant(),
+            Description = "Demo Tenant Owner",
+            IsSystemRole = true
+        };
+        dbContext.Roles.Add(adminRole);
+
+        var allPermissions = await dbContext.Permissions.ToListAsync(cancellationToken);
+        foreach (var perm in allPermissions)
+        {
+            dbContext.RolePermissions.Add(new RolePermission { RoleId = adminRole.Id, PermissionId = perm.Id });
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        var demoAdmin = new ApplicationUser
+        {
+            UserName = demoEmail.Trim(),
+            Email = demoEmail.Trim(),
+            CompanyId = company.Id,
+            UserType = UserType.TENANT_STAFF,
+            FullName = "Apex Demo Operations Director",
+            HasAllBranchAccess = true,
+            IsActive = true,
+            EmailConfirmed = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+        if ((await userManager.CreateAsync(demoAdmin, demoPassword)).Succeeded)
+        {
+            dbContext.UserRoles.Add(new IdentityUserRole<Guid> { UserId = demoAdmin.Id, RoleId = adminRole.Id });
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 }

@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 10 Completed — Ready for Phase 11–14 (Cross-App Integration, Security, UAT & Production Go-Live `SF-016`)
+Phases 11–14 Completed (`SF-016`) — Production Go-Live Candidate Ready
 
 ## Current Module
-.NET MAUI Mobile App Verified (`SF-015`: 20 Screens, SQLite Offline Sync & Idempotency Engine, Touch Signature Pad, POD Media Capture) -> Next: Integration, Security & UAT (`SF-016`)
+End-to-End Integration, Security Verification, UAT Seed & Go-Live Runbook (`SF-016`) Completed
 
 ## Current Task ID
-`SF-015` (Completed) -> Next: `SF-016`
+`SF-016` (Completed — All Planned Implementation Tasks `SF-001`..`SF-016` Complete)
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -70,11 +70,16 @@ Phase 10 Completed — Ready for Phase 11–14 (Cross-App Integration, Security,
   - Implemented all 20 screens in `src/mobile/ShipFlow.Mobile` (`net10.0-android` + `net10.0-windows10.0.19041.0`): Splash, Login, Dashboard, Pickups, Pickup Details, Barcode Scanner, Receiving (Origin/Destination), Sorting, Bagging/Sealing/Unbag, Manifest, Dispatch & Transit GPS Checkpoints, Deliveries, Delivery Details (Maps + Dialer), OTP Verification, Touch Signature Pad (`GraphicsView` SVG capture), Photo POD + COD Collection, Failed Delivery, Offline Queue, Sync History, and Profile & Settings.
   - Added mobile SQLite offline sync & ViewModel xUnit tests (`MobileOfflineAndViewModelTests`) bringing `ShipFlow.Tests` to `18/18` passing.
 
+- Completed Phases 11–14 (`SF-016`):
+  - Added cross-app integration & security hardening suite (`CrossAppIntegrationAndSecurityTests`) exercising live `MobileApiClient` + `OfflineSyncEngine` + SQLite offline queue against `WebApplicationFactory` (`MobileClient_And_OfflineSyncEngine_EndToEnd_AgainstLiveApi_ShouldSyncAndDeduplicate` + `SecurityHardening_BlocksCrossTenantHeaderSpoofing_AndRejectsInvalidPodUpload`).
+  - Aligned `ShipFlow.Mobile.Core.Models.CompanySettingDto.VolumetricDivisor` (`decimal`) with backend JSON contract caught during live cross-app E2E test execution.
+  - Added opt-in UAT Demo Seed (`DbInitializer.SeedDemoTenantIfEnabledAsync`), secret-free `appsettings.Production.json` template, and `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` (`DOC-DEV-003`).
+
 ## Work In Progress
-- Phase 10 Gate Complete (Backend, 3 Web Portals, and .NET MAUI Android Mobile App implemented and verified); ready for Phase 11 (`SF-016`: Cross-App Integration, Security, UAT & Production Go-Live).
+- All Phases 0–14 (`SF-001`..`SF-016`) completed and verified; ready for human production deployment / release sign-off (`main` release merge).
 
 ## Pending Tasks
-- `SF-016`: Phases 11–14 — Cross-app integration, security, UAT, and production go-live.
+- None (`SF-001`..`SF-016` all `COMPLETED`).
 
 ## Blockers
 - None.
@@ -84,15 +89,15 @@ Phase 10 Completed — Ready for Phase 11–14 (Cross-App Integration, Security,
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`673a04f` (`SF-014` merged on `develop`) — `SF-015` merge commit pending immediately.
+`cb32f80` (`SF-015` merged on `develop`) — `SF-016` merge commit pending immediately.
 
 ## Last Test Results
-- Backend + Mobile Core (`dotnet test tests/ShipFlow.Tests/ShipFlow.Tests.csproj`): `18 passed, 0 failed` (`15` backend tests + `3` SQLite offline sync & ViewModel tests).
+- Backend + Mobile Core + Cross-App Security (`dotnet test ShipFlow.sln`): `20 passed, 0 failed` (`15` backend tests + `3` mobile unit/SQLite tests + `2` cross-app & security E2E integration tests).
 - Web (`npm run build` + `npm test` in `web-admin`, `web-customer`, `web-superadmin`): `0` TS/Vite errors and `6/6` Vitest tests pass (`3` admin, `2` customer, `1` superadmin).
-- Mobile (`dotnet build src/mobile/ShipFlow.Mobile/ShipFlow.Mobile.csproj -f net10.0-android`): `0 errors` (`NU1903` advisory warnings only).
+- Mobile (`dotnet build src/mobile/ShipFlow.Mobile/ShipFlow.Mobile.csproj -f net10.0-android` & `-f net10.0-windows10.0.19041.0`): `0 errors` (`NU1903` advisory warnings only).
 
 ## Next Recommended Action
-- Approve Phase 10 Gate and proceed with Phase 11–14 (`SF-016`: End-to-End Integration, Security Verification, UAT Seed/Runbook & Release Readiness).
+- Execute final Human UAT walkthrough per `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` and approve `develop` -> `main` release merge.
 
 ## Required Human Approval
-- Phase 10 -> Phase 11–14 gate confirmation to begin final system integration, security audit, and UAT preparation (`SF-016`).
+- Final UAT Sign-off & Production Release Gate (`develop` -> `main`).
