@@ -1,0 +1,42 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+out/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+coverage*/
+*.trx
+
+# User secrets & local env
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.local
+.env.*.local
+
+# Node / Vite / React
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+
+# .NET MAUI / Android / iOS
+*.apk
+*.aab
+*.ipa
+.android/
+packages/
+
+# Local storage / logs
+logs/
+*.log
+storage/
+*.db
+*.sqlite

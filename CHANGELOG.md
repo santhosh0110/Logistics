@@ -1,0 +1,32 @@
+# Changelog
+
+All notable documentation, specification, architectural, and code changes to **ShipFlow** are recorded in this file.
+
+## [Unreleased]
+
+### Phase 0 & Phase 1 — 2026-12-02
+- Completed Phase 0 environment inspection on Windows development workstation (`.NET 10.0.404` + MAUI/Android/iOS SDK packs, `Node v22.14.0`, `npm 10.8.2`, `Git 2.47.1`, `SQL Server 2022` installation present, Android SDK `android-33`/`android-34` + `adb 34.0.5`).
+- Recorded environment gaps: repository not yet `git init`ialized, `Docker` and `pnpm` not installed, SQL Server live instance connectivity and Android JDK 17+/AVD status require verification prior to Phase 6/10.
+- Created project governance root files: `AGENTS.md`, `README.md`, `CHANGELOG.md`, `CURRENT-WORK.md`.
+- Created Phase 1 discovery and documentation foundation:
+  - `docs/00-project-overview/PROJECT-OVERVIEW.md`
+  - `docs/00-project-overview/PRODUCT-VISION.md`
+  - `docs/00-project-overview/PROJECT-SCOPE.md`
+  - `docs/00-project-overview/GLOSSARY.md`
+  - `docs/00-project-overview/ASSUMPTIONS.md`
+  - `docs/01-requirements/PRD.md`
+  - `docs/01-requirements/USER-ROLES.md`
+  - `docs/01-requirements/BUSINESS-RULES.md`
+  - `docs/02-business-workflows/END-TO-END-WORKFLOW.md`
+  - `docs/08-project-tracking/PROJECT-STATUS.md`
+  - `docs/08-project-tracking/MASTER-TASK-LIST.md`
+  - `docs/08-project-tracking/DECISION-LOG.md`
+  - `docs/08-project-tracking/RELEASE-PLAN.md`
+
+### Phases 2–5 — 2026-12-02
+- Approved business policy defaults (`DEC-001`–`DEC-012`, `BR-DEC-001`–`BR-DEC-012`) and added `.gitignore`.
+- **Phase 2 (`SF-004`)**: Completed `SRS.md` (19-status Shipment State Machine matrix & weight/rating specs), `FUNCTIONAL-REQUIREMENTS.md`, `NON-FUNCTIONAL-REQUIREMENTS.md`, `ACCEPTANCE-CRITERIA.md` (`TEST-*`), and detailed workflow docs (`AUTHENTICATION-WORKFLOW.md`, `SHIPMENT-BOOKING-WORKFLOW.md`, `WAREHOUSE-BAGGING-MANIFEST-WORKFLOW.md`, `DELIVERY-POD-RTO-WORKFLOW.md`, `BILLING-COD-SUBSCRIPTION-WORKFLOW.md`).
+- **Phase 3 (`SF-005`)**: Completed `SYSTEM-ARCHITECTURE.md`, `BACKEND-ARCHITECTURE.md`, `FRONTEND-ARCHITECTURE.md`, `MOBILE-ARCHITECTURE.md`, `MULTI-TENANCY.md`, `AUTHENTICATION-DESIGN.md`, and ADRs `ADR-001`–`ADR-003`.
+- **Phase 4 (`SF-006`)**: Completed `DATABASE-DESIGN.md`, `ER-DIAGRAM.md`, `DATA-DICTIONARY.md`, and `INDEXING-STRATEGY.md`.
+- **Phase 5 (`SF-007`)**: Completed `API-STANDARDS.md`, `API-ENDPOINTS.md`, `UI-UX-GUIDELINES.md`, `SCREEN-INVENTORY.md`, and `IMPLEMENTATION-PLAN.md`.
+- **Phase 1 / Git (`SF-003`)**: Committed Phases 0–5 specification and architecture baseline to `main` and created `develop` branch.
