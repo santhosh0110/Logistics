@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
 **Last Updated**: 2026-12-02  
-**Current Phase**: Phase 7 In Progress (`SF-009` Completed -> Next: `SF-010` Customers, Rating, Booking & State Machine)  
-**Overall Readiness**: Core Backend Auth, Multi-Tenancy, Subscriptions, Branches & RBAC Verified — Starting `SF-010`  
+**Current Phase**: Phase 7 Completed — Ready for Phase 8 (Logistics Operations: Pickup, Warehouse, Bagging, Manifest, Delivery, Billing)  
+**Overall Readiness**: Core Backend (`SF-009`..`SF-010`) Verified (`11/11` Tests Pass) — Ready for Phase 8 (`SF-011`)  
 
 ---
 
@@ -17,8 +17,8 @@
 | Phase 4 | Database Design | `COMPLETED` | AI + Human | SQL Server schema conventions, ERD, full Data Dictionary, Indexing & Migration Strategy complete. |
 | Phase 5 | UI/UX & API Contracts | `COMPLETED` | AI + Human | API standards, full endpoint inventory, UI/UX guidelines, screen inventory, and implementation plan complete. |
 | Phase 6 | Project Foundation | `COMPLETED` | AI + Human | `ShipFlow.sln`, `web-admin`, `web-customer`, `web-superadmin`, `ShipFlow.Mobile`, Serilog, EF Core + SQL Server (`InitialIdentityBaseline`) verified; 5/5 backend + 3/3 web smoke tests pass. |
-| Phase 7 | Core Backend | `IN_PROGRESS` | Human Owner | `SF-009` (Auth, JWT/refresh rotation, Super Admin onboarding, Subscriptions, Branches/Warehouses, Users & RBAC) completed & tested (`7/7` pass). Next: `SF-010` (Customers, Rate Cards, AWB, Booking, State Machine, Public Tracking). |
-| Phase 8 | Logistics Operations | `NOT_STARTED` | Human Owner | Pickup, Warehouse, Sorting, Bagging, Manifest, Dispatch, Transit, Receiving, Delivery, POD, RTO. |
+| Phase 7 | Core Backend | `COMPLETED` | Human Owner | `SF-009` & `SF-010` completed & verified (`11/11` backend tests pass; SQL Server `ShipFlowDb` migrated). |
+| Phase 8 | Logistics Operations | `NOT_STARTED` | Human Owner | `SF-011`..`SF-013`: Pickup, Warehouse, Sorting, Bagging, Manifest, Dispatch, Transit, Receiving, Delivery, POD, RTO, Billing, COD, SignalR. |
 | Phase 9 | Website Development | `NOT_STARTED` | Human Owner | Admin Website, Customer Website, Super Admin Portal, Billing, Reports. |
 | Phase 10 | Mobile Development | `NOT_STARTED` | Human Owner | .NET MAUI Android app, barcode scanning, POD capture, SQLite offline sync. |
 | Phase 11 | Integration | `NOT_STARTED` | Human Owner | End-to-end cross-app lifecycle, SignalR, notifications, payments. |

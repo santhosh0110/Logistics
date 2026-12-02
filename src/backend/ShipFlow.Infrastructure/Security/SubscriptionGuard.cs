@@ -102,6 +102,27 @@ public sealed class SubscriptionGuard : ISubscriptionGuard
         }
     }
 
+    public async Task EnsureMonthlyShipmentQuotaAvailableAsync(Guid companyId, CancellationToken cancellationToken = default)
+    {
+        var plan = await GetActivePlanAsync(companyId, cancellationToken);
+        var utcNow = _dateTimeProvider.UtcNow;
+        var monthStart = new DateTime(utcNow.Year, utcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var nextMonthStart = monthStart.AddMonths(1);
+
+        var monthCount = await _dbContext.Shipments
+            .IgnoreQueryFilters()
+            .CountAsync(
+                s => s.CompanyId == companyId && s.BookedAtUtc >= monthStart && s.BookedAtUtc < nextMonthStart,
+                cancellationToken);
+
+        if (monthCount >= plan.MaxMonthlyShipments)
+        {
+            throw new ForbiddenDomainException(
+                $"Monthly shipment quota exceeded for plan '{plan.Name}' (max {plan.MaxMonthlyShipments}).",
+                "SUBSCRIPTION_QUOTA_EXCEEDED");
+        }
+    }
+
     private async Task<SubscriptionPlan> GetActivePlanAsync(Guid companyId, CancellationToken cancellationToken)
     {
         var subscription = await _dbContext.CompanySubscriptions

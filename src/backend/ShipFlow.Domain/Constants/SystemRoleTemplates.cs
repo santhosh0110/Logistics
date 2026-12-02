@@ -75,6 +75,11 @@ public static class SystemRoleTemplates
             [TransportDriver] =
             [
                 SystemPermissions.ShipmentView, SystemPermissions.ManifestDispatch, SystemPermissions.TransitManage
+            ],
+            [Customer] =
+            [
+                SystemPermissions.ShipmentBook, SystemPermissions.ShipmentView, SystemPermissions.ShipmentCancel,
+                SystemPermissions.SupportManage
             ]
         };
 }

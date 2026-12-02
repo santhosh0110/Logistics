@@ -9,16 +9,23 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using ShipFlow.Application.Common.Interfaces;
+using ShipFlow.Application.Customers;
 using ShipFlow.Application.Organization;
 using ShipFlow.Application.Platform;
+using ShipFlow.Application.Rating;
 using ShipFlow.Application.Security;
+using ShipFlow.Application.Shipments;
+using ShipFlow.Domain.StateMachine;
+using ShipFlow.Infrastructure.Customers;
 using ShipFlow.Infrastructure.Identity;
 using ShipFlow.Infrastructure.Organization;
 using ShipFlow.Infrastructure.Persistence;
 using ShipFlow.Infrastructure.Persistence.Interceptors;
 using ShipFlow.Infrastructure.Platform;
+using ShipFlow.Infrastructure.Rating;
 using ShipFlow.Infrastructure.Security;
 using ShipFlow.Infrastructure.Services;
+using ShipFlow.Infrastructure.Shipments;
 
 namespace ShipFlow.Infrastructure;
 
@@ -116,6 +123,12 @@ public static class DependencyInjection
         services.AddScoped<IBranchService, BranchService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IRoleManagementService, RoleManagementService>();
+        services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<IRateService, RateService>();
+        services.AddScoped<IAwbGenerator, AwbGenerator>();
+        services.AddSingleton<IBarcodeGenerator, LocalSvgBarcodeGenerator>();
+        services.AddSingleton<IShipmentStateMachine, ShipmentStateMachine>();
+        services.AddScoped<IShipmentService, ShipmentService>();
 
         return services;
     }

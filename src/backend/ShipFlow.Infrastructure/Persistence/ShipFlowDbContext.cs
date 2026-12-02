@@ -3,9 +3,12 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Domain.Common;
+using ShipFlow.Domain.Entities.Customers;
 using ShipFlow.Domain.Entities.Organization;
 using ShipFlow.Domain.Entities.Platform;
+using ShipFlow.Domain.Entities.Rating;
 using ShipFlow.Domain.Entities.Security;
+using ShipFlow.Domain.Entities.Shipments;
 using ShipFlow.Infrastructure.Identity;
 
 namespace ShipFlow.Infrastructure.Persistence;
@@ -39,6 +42,18 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<CustomerAddress> CustomerAddresses => Set<CustomerAddress>();
+    public DbSet<ServiceType> ServiceTypes => Set<ServiceType>();
+    public DbSet<RateCard> RateCards => Set<RateCard>();
+    public DbSet<RateSlab> RateSlabs => Set<RateSlab>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
+    public DbSet<ShipmentPackage> ShipmentPackages => Set<ShipmentPackage>();
+    public DbSet<ShipmentTracking> ShipmentTrackings => Set<ShipmentTracking>();
+    public DbSet<ShipmentDocument> ShipmentDocuments => Set<ShipmentDocument>();
+    public DbSet<AwbSequence> AwbSequences => Set<AwbSequence>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -91,6 +106,18 @@ public sealed class ShipFlowDbContext : IdentityDbContext<ApplicationUser, Appli
             b.HasIndex(r => new { r.CompanyId, r.NormalizedName })
                 .IsUnique()
                 .HasDatabaseName("UX_AspNetRoles_Company_NormalizedName");
+        });
+
+        builder.Entity<Shipment>(b =>
+        {
+            if (Database.IsSqlServer())
+            {
+                b.Property(s => s.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                b.Property(s => s.RowVersion).IsConcurrencyToken();
+            }
         });
     }
 }

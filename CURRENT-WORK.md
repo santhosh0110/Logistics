@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phase 7 In Progress — Core Backend (`SF-009` Completed -> Next: `SF-010`)
+Phase 7 Completed — Ready to Begin Phase 8 (Logistics Operations: `SF-011` Pickup, Warehouse, Sorting & Bagging)
 
 ## Current Module
-Customers, Rate Cards & Weight Engine, AWB Generator, Booking, Public Tracking, and 19-Status State Machine
+Core Backend Phase 7 Complete (`SF-009`, `SF-010`) -> Next: Phase 8 Logistics Operations (`SF-011`)
 
 ## Current Task ID
-`SF-009` (Completed) -> Next: `SF-010`
+`SF-010` (Completed) -> Next: `SF-011`
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -39,12 +39,18 @@ Customers, Rate Cards & Weight Engine, AWB Generator, Booking, Public Tracking, 
   - Created & applied EF Core migration `20261202090924_AddPlatformAuthTenantBranchRbac` to local SQL Server (`ShipFlowDb`).
   - Added integration tests (`AuthTenantAndBranchTests`) verifying onboarding, portal isolation, refresh reuse revocation, cross-tenant isolation (`TEST-TEN-001`), branch authorization (`TEST-BRN-001`), quota limits, and suspension lock.
 
+- Completed Phase 7 (`SF-010`):
+  - Implemented Customers & Address Book (`Customer`, `CustomerAddress`, `/api/v1/customers/*`), Service Types & Rate Cards (`ServiceType`, `RateCard`, `RateSlab`, `WeightRateCalculator`, `/api/v1/rates/*`).
+  - Implemented Centralized 19-Status `ShipmentStateMachine` (`WF-SSM-001`), atomic `AwbGenerator`, `LocalSvgBarcodeGenerator`, `IdempotencyRecord`, `/api/v1/shipments/*`, and PII-sanitized `/api/v1/tracking/public/{awb}` (`BR-TEN-006`).
+  - Generated & applied EF Core migration `20261202091720_AddCustomersRatingAndShipments` to local SQL Server (`ShipFlowDb`).
+  - Added `ShipmentStateMachineAndRatingTests` and `BookingRatingAndTrackingTests`; all `11/11` backend tests pass.
+
 ## Work In Progress
-- Ready to begin `SF-010` (Customers, Rate Cards, AWB Generator, Shipment Booking, Public Tracking, and 19-Status State Machine).
+- Phase 7 Gate Complete; ready to begin Phase 8 (`SF-011`: Pickups, Origin Receiving, Sorting & Bagging).
 
 ## Pending Tasks
-- `SF-010`: Phase 7 — Customers, Rate Cards, AWB Generator, Shipment Booking API, Public Tracking, and 19-Status State Machine.
-- `SF-011`..`SF-016`: Phases 8–14 incremental build, test, and verification.
+- `SF-011`: Phase 8 — Pickup Requests/Assignments, Origin Receiving (duplicate scan guard), Sorting, and Bagging/Sealing APIs.
+- `SF-012`..`SF-016`: Remaining Phase 8 logistics/billing/SignalR and Phases 9–14 web, mobile, integration, security, and go-live.
 
 ## Blockers
 - None for Backend/Web/SQL Server. (Phase 10 Android MAUI builds will verify JDK 17+ and AVD setup per `ENVIRONMENT-SETUP.md`.)
@@ -54,15 +60,15 @@ Customers, Rate Cards & Weight Engine, AWB Generator, Booking, Public Tracking, 
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`20f2335` (`SF-008` merged on `develop`) — `SF-009` commit pending immediately.
+`e027f8c` (`SF-009` merged on `develop`) — `SF-010` commit pending immediately.
 
 ## Last Test Results
-- Backend (`dotnet test ShipFlow.sln --no-build`): `7 passed, 0 failed` (`FoundationDomainTests`, `SystemEndpointTests`, `AuthTenantAndBranchTests`).
+- Backend (`dotnet test ShipFlow.sln --no-build`): `11 passed, 0 failed` (`FoundationDomainTests`, `ShipmentStateMachineAndRatingTests`, `SystemEndpointTests`, `AuthTenantAndBranchTests`, `BookingRatingAndTrackingTests`).
 - Web (`npm test` in `web-admin`, `web-customer`, `web-superadmin`): `1 passed` in each portal (`3/3` total), plus `npm run build` succeeded in all 3 portals.
 - Mobile (`dotnet build ShipFlow.Mobile.csproj -f net10.0-windows10.0.19041.0 --no-restore`): `0 errors` (`2` NU1903 warnings).
 
 ## Next Recommended Action
-- Proceed with `SF-010` (Customers, Rate Cards & Weight Calculator, AWB Generator, Shipment Booking, Privacy-Safe Public Tracking, and Centralized 19-Status `IShipmentStateMachine`).
+- Approve Phase 7 Gate and proceed with Phase 8 (`SF-011`: Pickups, Origin Receiving, Sorting & Bagging).
 
 ## Required Human Approval
-- None at this stage; proceed through Phase 6 (`SF-008`) and report gate readiness before Phase 7 major feature increments or unresolved business decisions.
+- Phase 7 -> Phase 8 gate confirmation (optional quick "proceed" to start `SF-011`).

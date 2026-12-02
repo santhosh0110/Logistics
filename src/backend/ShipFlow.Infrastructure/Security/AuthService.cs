@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Security;
 using ShipFlow.Domain.Constants;
+using ShipFlow.Domain.Entities.Customers;
 using ShipFlow.Domain.Entities.Organization;
 using ShipFlow.Domain.Entities.Platform;
 using ShipFlow.Domain.Entities.Security;
@@ -265,6 +266,22 @@ public sealed class AuthService : IAuthService
                 IsSystemRole = true
             };
             _dbContext.Roles.Add(customerRole);
+
+            if (SystemRoleTemplates.DefaultTenantRoles.TryGetValue(SystemRoleTemplates.Customer, out var permCodes))
+            {
+                var perms = await _dbContext.Permissions
+                    .Where(p => permCodes.Contains(p.Code))
+                    .ToListAsync(cancellationToken);
+                foreach (var perm in perms)
+                {
+                    _dbContext.RolePermissions.Add(new RolePermission
+                    {
+                        RoleId = customerRole.Id,
+                        PermissionId = perm.Id
+                    });
+                }
+            }
+
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
@@ -273,6 +290,19 @@ public sealed class AuthService : IAuthService
             UserId = customerUser.Id,
             RoleId = customerRole.Id
         });
+
+        _dbContext.Customers.Add(new Customer
+        {
+            CompanyId = company.Id,
+            UserId = customerUser.Id,
+            CustomerCode = $"CUST-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
+            Name = request.FullName.Trim(),
+            Email = request.Email.Trim(),
+            Phone = request.PhoneNumber.Trim(),
+            CustomerType = CustomerType.RETAIL,
+            IsActive = true
+        });
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return await IssueSessionTokensAsync(customerUser, company, "Customer", null, ipAddress, cancellationToken);
