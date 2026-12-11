@@ -9,6 +9,7 @@ using ShipFlow.Application.Pickup;
 using ShipFlow.Application.Platform;
 using ShipFlow.Application.ReportingAndSync;
 using ShipFlow.Application.Security;
+using ShipFlow.Application.Shipments;
 using ShipFlow.Application.Warehouse;
 using ShipFlow.Domain.Entities.Notifications;
 using ShipFlow.Domain.Entities.Platform;
@@ -243,6 +244,7 @@ public sealed class MobileSyncService : IMobileSyncService
     private readonly IBaggingService _baggingService;
     private readonly ITransitService _transitService;
     private readonly IDeliveryService _deliveryService;
+    private readonly IShipmentService _shipmentService;
     private readonly IDateTimeProvider _dateTimeProvider;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -257,6 +259,7 @@ public sealed class MobileSyncService : IMobileSyncService
         IBaggingService baggingService,
         ITransitService transitService,
         IDeliveryService deliveryService,
+        IShipmentService shipmentService,
         IDateTimeProvider dateTimeProvider)
     {
         _dbContext = dbContext;
@@ -268,6 +271,7 @@ public sealed class MobileSyncService : IMobileSyncService
         _baggingService = baggingService;
         _transitService = transitService;
         _deliveryService = deliveryService;
+        _shipmentService = shipmentService;
         _dateTimeProvider = dateTimeProvider;
     }
 
@@ -394,6 +398,36 @@ public sealed class MobileSyncService : IMobileSyncService
                 await _deliveryService.FailDeliveryAsync(p.ShipmentId, new FailDeliveryRequest(p.FailureReasonCode, p.Remarks, p.EvidencePhotoPath), cancellationToken);
                 break;
             }
+            case "CUSTOMS_SCAN":
+            {
+                var p = Deserialize<CustomsScanSyncPayload>(op.PayloadJson);
+                var awb = op.AwbNumber.Trim().ToUpperInvariant();
+                var shipmentId = await _dbContext.Shipments
+                    .Where(s => s.AwbNumber == awb)
+                    .Select(s => s.Id)
+                    .FirstOrDefaultAsync(cancellationToken);
+                if (shipmentId == Guid.Empty)
+                {
+                    throw new NotFoundDomainException($"Shipment '{awb}' was not found.");
+                }
+
+                var req = new ShipmentReasonRequest(p.Reason, p.BranchId);
+                switch (p.Action.Trim().ToUpperInvariant())
+                {
+                    case "CLEARANCE":
+                        await _shipmentService.StartCustomsClearanceAsync(shipmentId, req, cancellationToken);
+                        break;
+                    case "HOLD":
+                        await _shipmentService.HoldAtCustomsAsync(shipmentId, req, cancellationToken);
+                        break;
+                    case "RELEASE":
+                        await _shipmentService.ReleaseFromCustomsAsync(shipmentId, req, cancellationToken);
+                        break;
+                    default:
+                        throw new ValidationDomainException($"Unsupported customs scan action '{p.Action}'.");
+                }
+                break;
+            }
             default:
                 throw new ValidationDomainException($"Unsupported mobile sync operation type '{op.OperationType}'.");
         }
@@ -411,4 +445,5 @@ public sealed class MobileSyncService : IMobileSyncService
     private sealed record BagSealSyncPayload(Guid BagId);
     private sealed record DeliveryCompleteSyncPayload(Guid ShipmentId, CompletePodRequest Pod);
     private sealed record DeliveryFailSyncPayload(Guid ShipmentId, string FailureReasonCode, string? Remarks, string? EvidencePhotoPath);
+    private sealed record CustomsScanSyncPayload(Guid? BranchId, string Action, string Reason);
 }
