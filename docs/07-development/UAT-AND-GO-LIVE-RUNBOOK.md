@@ -1,8 +1,8 @@
 # UAT Demo, Verification & Production Go-Live Runbook — ShipFlow
 
 **Document ID**: `DOC-DEV-003`  
-**Phase**: Phases 11–14 (`SF-016`)  
-**Last Updated**: 2026-12-02  
+**Phase**: Version 2.0 Global Release (`SF-017`–`SF-021`)  
+**Last Updated**: 2026-12-11  
 
 ---
 
@@ -46,6 +46,10 @@ dotnet run --project src/backend/ShipFlow.Api --urls http://localhost:5000
 4. **Warehouse, Bagging, Manifest & Transit (`SF-011`, `SF-012`)**: Scan origin receive (verify duplicate scan notice on second scan `BR-SHIP-004`) -> Sort -> Bag & Seal -> Create/Close/Dispatch Manifest -> Log Transit Checkpoint -> Receive at Destination Hub.
 5. **Delivery, POD, Failure & RTO (`SF-012`)**: Assign OFD -> Verify failed attempt rejects missing reason (`400`) -> Reattempt -> Capture OTP + Signature Pad + Photo + GPS + COD -> Confirm `DELIVERED` while `PaymentStatus` remains independent (`BR-FIN-001`).
 6. **Billing & 2-Step COD (`SF-013`)**: Consolidate customer invoice -> Export PDF -> Complete online checkout / webhook payment -> Settle COD at branch -> Remit to shipper.
+7. **Multi-Currency FX & Cross-Border Customs (`SF-018`–`SF-020`)**: Configure tenant FX rate (e.g. `EUR -> USD`) -> Book international parcel with HS code, `DDP`/`DAP` Incoterm, and declared customs value -> Verify duty calculation and currency snapshot on invoice -> Advance via `CUSTOMS_CLEARANCE` / `CUSTOMS_HELD` / release (from Web Admin or offline Mobile Customs Checkpoint scan) -> Generate Commercial Invoice & 4×6 Thermal Label.
+8. **i18n / RTL, Dark Mode, Timezone & Imperial Units (`BR-GLB-001`)**: Switch between `en`, `es`, `fr`, `de`, `ar` (RTL layout flip across Web & MAUI `FlowDirection`), and `hi`, toggle Dark Mode, switch IANA timezone & `METRIC`/`IMPERIAL` (`kg`/`lb`) weights, and verify persistence via `PUT /api/v1/auth/me/preferences`.
+9. **White-Label Branding & PII-Safe Tracking (`BR-GLB-004`)**: Set tenant primary/accent hex colors, logo URL, and support domain -> Confirm `/track/:awb` renders tenant branding while hiding phone numbers, addresses, and financial charges.
+10. **Enterprise API Keys, HMAC Webhooks & GDPR (`BR-GLB-005`)**: Provision tenant `X-Api-Key` (SHA-256 stored) and `WebhookSubscription` -> Trigger shipment booking/status update -> Verify signed `WebhookDeliveryLog` HMAC-SHA256 payload -> Execute GDPR customer PII export & irreversible anonymization while retaining immutable fiscal ledgers.
 
 ---
 
