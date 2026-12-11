@@ -26,7 +26,7 @@ public static class SystemRoleTemplates
                 SystemPermissions.RoleManage, SystemPermissions.CustomerManage, SystemPermissions.RateManage,
                 SystemPermissions.ShipmentBook, SystemPermissions.ShipmentView, SystemPermissions.ShipmentCancel,
                 SystemPermissions.ShipmentHold, SystemPermissions.ReportView, SystemPermissions.AuditView,
-                SystemPermissions.SupportManage
+                SystemPermissions.SupportManage, SystemPermissions.GlobalManage
             ],
             [BranchManager] =
             [

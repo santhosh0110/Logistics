@@ -27,6 +27,20 @@ public sealed class Shipment : TenantAuditableEntity
     public decimal FreightCharge { get; set; }
     public decimal TaxAmount { get; set; }
     public decimal TotalAmount { get; set; }
+    public string CurrencyCode { get; set; } = "USD";
+    public string BaseCurrencyCode { get; set; } = "USD";
+    public decimal ExchangeRate { get; set; } = 1.0m;
+    public decimal BaseCurrencyTotalAmount { get; set; }
+
+    public bool IsInternational { get; set; }
+    public string? OriginCountryCode { get; set; }
+    public string? DestinationCountryCode { get; set; }
+    public string? Incoterm { get; set; }
+    public string? HsCode { get; set; }
+    public decimal? DeclaredCustomsValue { get; set; }
+    public decimal CustomsDutyAmount { get; set; }
+    public string? ContentDescription { get; set; }
+    public CustomsStatus CustomsStatus { get; set; } = CustomsStatus.NOT_REQUIRED;
 
     public PaymentMode PaymentMode { get; set; }
     public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.UNPAID;

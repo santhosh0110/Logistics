@@ -101,6 +101,14 @@ public sealed class CompanyService : ICompanyService
         setting.RequirePodPhoto = request.RequirePodPhoto;
         setting.RequirePodGps = request.RequirePodGps;
         setting.RequirePodReceiverName = request.RequirePodReceiverName;
+        setting.DefaultLanguage = string.IsNullOrWhiteSpace(request.DefaultLanguage) ? "en" : request.DefaultLanguage.Trim().ToLowerInvariant();
+        setting.DefaultUnitSystem = Enum.TryParse<UnitSystem>(request.DefaultUnitSystem, true, out var unit) ? unit : UnitSystem.METRIC;
+        setting.DefaultTimeZoneId = string.IsNullOrWhiteSpace(request.DefaultTimeZoneId) ? "UTC" : request.DefaultTimeZoneId.Trim();
+        setting.BrandPrimaryColor = string.IsNullOrWhiteSpace(request.BrandPrimaryColor) ? "#1E3A8A" : request.BrandPrimaryColor.Trim();
+        setting.BrandAccentColor = string.IsNullOrWhiteSpace(request.BrandAccentColor) ? "#0284C7" : request.BrandAccentColor.Trim();
+        setting.BrandLogoUrl = string.IsNullOrWhiteSpace(request.BrandLogoUrl) ? null : request.BrandLogoUrl.Trim();
+        setting.SupportDomain = string.IsNullOrWhiteSpace(request.SupportDomain) ? null : request.SupportDomain.Trim();
+        setting.CustomsDutyDefaultPercent = decimal.Clamp(request.CustomsDutyDefaultPercent, 0m, 100m);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         return MapSetting(setting);
@@ -186,7 +194,9 @@ public sealed class CompanyService : ICompanyService
     private static CompanySettingDto MapSetting(CompanySetting s) => new(
         s.VolumetricDivisor, s.TaxProfileName, s.TaxRatePercent, s.MaxDeliveryAttempts,
         s.RequirePodOtp, s.RequirePodSignature, s.RequirePodPhoto,
-        s.RequirePodGps, s.RequirePodReceiverName);
+        s.RequirePodGps, s.RequirePodReceiverName,
+        s.DefaultLanguage, s.DefaultUnitSystem.ToString(), s.DefaultTimeZoneId,
+        s.BrandPrimaryColor, s.BrandAccentColor, s.BrandLogoUrl, s.SupportDomain, s.CustomsDutyDefaultPercent);
 
     private static CompanySubscriptionDto MapSubscription(CompanySubscription s) => new(
         s.Id,

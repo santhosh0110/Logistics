@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using ShipFlow.Api.Authorization;
 using ShipFlow.Application.Common.Models;
 using ShipFlow.Application.Customers;
+using ShipFlow.Application.Global;
 using ShipFlow.Domain.Constants;
 
 namespace ShipFlow.Api.Controllers;
@@ -13,10 +14,12 @@ namespace ShipFlow.Api.Controllers;
 public sealed class CustomersController : ControllerBase
 {
     private readonly ICustomerService _customerService;
+    private readonly IGdprService _gdprService;
 
-    public CustomersController(ICustomerService customerService)
+    public CustomersController(ICustomerService customerService, IGdprService gdprService)
     {
         _customerService = customerService;
+        _gdprService = gdprService;
     }
 
     [HasPermission(SystemPermissions.CustomerManage)]
@@ -78,4 +81,12 @@ public sealed class CustomersController : ControllerBase
         await _customerService.DeleteMyAddressAsync(addressId, cancellationToken);
         return NoContent();
     }
+
+    [HttpGet("me/export-data")]
+    public async Task<ActionResult<CustomerGdprExportDto>> ExportMyData(CancellationToken cancellationToken)
+        => Ok(await _gdprService.ExportMyDataAsync(cancellationToken));
+
+    [HttpPost("me/anonymize")]
+    public async Task<ActionResult<GdprAnonymizeResponse>> AnonymizeMe(CancellationToken cancellationToken)
+        => Ok(await _gdprService.AnonymizeMeAsync(cancellationToken));
 }
