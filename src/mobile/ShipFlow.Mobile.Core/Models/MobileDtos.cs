@@ -18,7 +18,15 @@ public sealed record UserProfileDto(
     bool HasAllBranchAccess,
     IReadOnlyList<BranchSummaryDto> Branches,
     IReadOnlyList<string> Roles,
-    IReadOnlyList<string> Permissions);
+    IReadOnlyList<string> Permissions,
+    string PreferredLanguage = "en",
+    string PreferredUnitSystem = "METRIC",
+    string PreferredTimeZoneId = "UTC");
+
+public sealed record UpdateUserPreferencesRequest(
+    string PreferredLanguage,
+    string PreferredUnitSystem,
+    string PreferredTimeZoneId);
 
 public sealed record AuthTokenResponse(
     string AccessToken,
@@ -35,7 +43,15 @@ public sealed record CompanySettingDto(
     bool RequirePodSignature,
     bool RequirePodPhoto,
     bool RequirePodGps,
-    bool RequirePodReceiverName);
+    bool RequirePodReceiverName,
+    string DefaultLanguage = "en",
+    string DefaultUnitSystem = "METRIC",
+    string DefaultTimeZoneId = "UTC",
+    string BrandPrimaryColor = "#1E3A8A",
+    string BrandAccentColor = "#0284C7",
+    string? BrandLogoUrl = null,
+    string? SupportDomain = null,
+    decimal CustomsDutyDefaultPercent = 0m);
 
 public sealed record PickupDto(
     Guid Id,
@@ -164,5 +180,6 @@ public sealed record BagAddSyncPayload(Guid BagId);
 public sealed record BagSealSyncPayload(Guid BagId);
 public sealed record DeliveryCompleteSyncPayload(Guid ShipmentId, CompletePodRequest Pod);
 public sealed record DeliveryFailSyncPayload(Guid ShipmentId, string FailureReasonCode, string? Remarks, string? EvidencePhotoPath);
+public sealed record CustomsScanSyncPayload(Guid? BranchId, string Action, string Reason);
 
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount, int TotalPages);

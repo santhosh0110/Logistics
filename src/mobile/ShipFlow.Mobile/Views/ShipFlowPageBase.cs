@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
+using ShipFlow.Mobile.Core.Services;
 using ShipFlow.Mobile.Core.ViewModels;
 
 namespace ShipFlow.Mobile.Views;
@@ -8,10 +10,14 @@ public abstract class ShipFlowPageBase : ContentPage
     protected static readonly Color BrandNavy = Color.FromArgb("#1E3A8A");
     protected static readonly Color BrandAccent = Color.FromArgb("#0284C7");
     protected static readonly Color CanvasBg = Color.FromArgb("#F8FAFC");
+    protected static readonly Color DarkCanvasBg = Color.FromArgb("#0F172A");
     protected static readonly Color SurfaceBg = Colors.White;
+    protected static readonly Color DarkSurfaceBg = Color.FromArgb("#1E293B");
     protected static readonly Color BorderColor = Color.FromArgb("#CBD5E1");
+    protected static readonly Color DarkBorderColor = Color.FromArgb("#334155");
     protected static readonly Color TextPrimary = Color.FromArgb("#0F172A");
     protected static readonly Color TextMuted = Color.FromArgb("#475569");
+    protected static readonly Color DarkMuted = Color.FromArgb("#94A3B8");
     protected static readonly Color DangerBg = Color.FromArgb("#FFE4E6");
     protected static readonly Color DangerText = Color.FromArgb("#BE123C");
     protected static readonly Color SuccessBg = Color.FromArgb("#D1FAE5");
@@ -19,11 +25,57 @@ public abstract class ShipFlowPageBase : ContentPage
     protected static readonly Color OfflineBg = Color.FromArgb("#FEF3C7");
     protected static readonly Color OfflineText = Color.FromArgb("#B45309");
 
+    private MobileLocalizationService? _localization;
+
     protected ShipFlowPageBase(BaseViewModel viewModel)
     {
         BindingContext = viewModel;
-        BackgroundColor = CanvasBg;
+        this.SetAppThemeColor(BackgroundColorProperty, CanvasBg, DarkCanvasBg);
         SetBinding(TitleProperty, new Binding(nameof(BaseViewModel.Title)));
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        AttachLocalization();
+        ApplyGlobalPresentation();
+    }
+
+    protected override void OnDisappearing()
+    {
+        if (_localization is not null)
+        {
+            _localization.PropertyChanged -= OnLocalizationChanged;
+            _localization = null;
+        }
+        base.OnDisappearing();
+    }
+
+    private void AttachLocalization()
+    {
+        var resolved = Handler?.MauiContext?.Services.GetService<MobileLocalizationService>();
+        if (resolved is null || ReferenceEquals(_localization, resolved)) return;
+
+        if (_localization is not null)
+        {
+            _localization.PropertyChanged -= OnLocalizationChanged;
+        }
+
+        _localization = resolved;
+        _localization.PropertyChanged += OnLocalizationChanged;
+    }
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+        => MainThread.BeginInvokeOnMainThread(ApplyGlobalPresentation);
+
+    private void ApplyGlobalPresentation()
+    {
+        if (_localization is null) return;
+        FlowDirection = _localization.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        if (Application.Current is not null)
+        {
+            Application.Current.UserAppTheme = _localization.IsDarkTheme ? AppTheme.Dark : AppTheme.Light;
+        }
     }
 
     protected void SetBody(View body)
@@ -78,30 +130,42 @@ public abstract class ShipFlowPageBase : ContentPage
         Content = new ScrollView { Content = stack };
     }
 
-    protected static Border Card(View content) => new()
+    protected static Border Card(View content)
     {
-        BackgroundColor = SurfaceBg,
-        Stroke = BorderColor,
-        StrokeThickness = 1,
-        StrokeShape = new RoundRectangle { CornerRadius = 10 },
-        Padding = new Thickness(14),
-        Content = content
-    };
+        var border = new Border
+        {
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            Padding = new Thickness(14),
+            Content = content
+        };
+        border.SetAppThemeColor(Border.BackgroundColorProperty, SurfaceBg, DarkSurfaceBg);
+        border.SetAppTheme(Border.StrokeProperty, new SolidColorBrush(BorderColor), new SolidColorBrush(DarkBorderColor));
+        return border;
+    }
 
-    protected static Label Heading(string text) => new()
+    protected static Label Heading(string text)
     {
-        Text = text,
-        FontSize = 18,
-        FontAttributes = FontAttributes.Bold,
-        TextColor = BrandNavy
-    };
+        var label = new Label
+        {
+            Text = text,
+            FontSize = 18,
+            FontAttributes = FontAttributes.Bold
+        };
+        label.SetAppThemeColor(Label.TextColorProperty, BrandNavy, Color.FromArgb("#93C5FD"));
+        return label;
+    }
 
-    protected static Label Muted(string text) => new()
+    protected static Label Muted(string text)
     {
-        Text = text,
-        FontSize = 13,
-        TextColor = TextMuted
-    };
+        var label = new Label
+        {
+            Text = text,
+            FontSize = 13
+        };
+        label.SetAppThemeColor(Label.TextColorProperty, TextMuted, DarkMuted);
+        return label;
+    }
 
     protected static Entry InputField(string placeholder, string bindingPath, bool isPassword = false, Keyboard? keyboard = null)
     {
@@ -109,10 +173,10 @@ public abstract class ShipFlowPageBase : ContentPage
         {
             Placeholder = placeholder,
             IsPassword = isPassword,
-            Keyboard = keyboard ?? Keyboard.Default,
-            TextColor = TextPrimary,
-            BackgroundColor = SurfaceBg
+            Keyboard = keyboard ?? Keyboard.Default
         };
+        entry.SetAppThemeColor(Entry.TextColorProperty, TextPrimary, Colors.White);
+        entry.SetAppThemeColor(Entry.BackgroundColorProperty, SurfaceBg, DarkSurfaceBg);
         entry.SetBinding(Entry.TextProperty, bindingPath, BindingMode.TwoWay);
         return entry;
     }
@@ -152,12 +216,12 @@ public abstract class ShipFlowPageBase : ContentPage
         var btn = new Button
         {
             Text = text,
-            BackgroundColor = SurfaceBg,
-            TextColor = BrandNavy,
-            BorderColor = BorderColor,
             BorderWidth = 1,
             CornerRadius = 8
         };
+        btn.SetAppThemeColor(Button.BackgroundColorProperty, SurfaceBg, DarkSurfaceBg);
+        btn.SetAppThemeColor(Button.TextColorProperty, BrandNavy, Color.FromArgb("#E2E8F0"));
+        btn.SetAppThemeColor(Button.BorderColorProperty, BorderColor, DarkBorderColor);
         btn.SetBinding(Button.CommandProperty, commandPath);
         if (commandParameter is not null) btn.CommandParameter = commandParameter;
         return btn;

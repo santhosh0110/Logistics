@@ -161,20 +161,41 @@ public sealed class ReceivingPage : ShipFlowPageBase, IQueryAttributable
         condPicker.SetBinding(Picker.ItemsSourceProperty, nameof(WarehouseOperationsViewModel.Conditions));
         condPicker.SetBinding(Picker.SelectedItemProperty, nameof(WarehouseOperationsViewModel.Condition), BindingMode.TwoWay);
 
-        SetBody(Card(new VerticalStackLayout
+        var customsPicker = new Picker { Title = "Customs Checkpoint Action" };
+        customsPicker.SetBinding(Picker.ItemsSourceProperty, nameof(WarehouseOperationsViewModel.CustomsActions));
+        customsPicker.SetBinding(Picker.SelectedItemProperty, nameof(WarehouseOperationsViewModel.CustomsAction), BindingMode.TwoWay);
+
+        SetBody(new VerticalStackLayout
         {
-            Spacing = 10,
+            Spacing = 12,
             Children =
             {
-                Heading("Warehouse Inbound Receiving"),
-                new HorizontalStackLayout { Spacing = 8, Children = { Muted("Destination Mode (Off = Origin)"), modeSwitch } },
-                InputField("AWB Number", nameof(WarehouseOperationsViewModel.AwbNumber)),
-                condPicker,
-                new HorizontalStackLayout { Spacing = 8, Children = { Muted("Flag Damaged"), damagedSwitch } },
-                InputField("Discrepancy Notes", nameof(WarehouseOperationsViewModel.Notes)),
-                PrimaryButton("Record Receive Scan", nameof(WarehouseOperationsViewModel.ReceiveCommand))
+                Card(new VerticalStackLayout
+                {
+                    Spacing = 10,
+                    Children =
+                    {
+                        Heading("Warehouse Inbound Receiving"),
+                        new HorizontalStackLayout { Spacing = 8, Children = { Muted("Destination Mode (Off = Origin)"), modeSwitch } },
+                        InputField("AWB Number", nameof(WarehouseOperationsViewModel.AwbNumber)),
+                        condPicker,
+                        new HorizontalStackLayout { Spacing = 8, Children = { Muted("Flag Damaged"), damagedSwitch } },
+                        InputField("Discrepancy / Customs Notes", nameof(WarehouseOperationsViewModel.Notes)),
+                        PrimaryButton("Record Receive Scan", nameof(WarehouseOperationsViewModel.ReceiveCommand))
+                    }
+                }),
+                Card(new VerticalStackLayout
+                {
+                    Spacing = 10,
+                    Children =
+                    {
+                        Heading("Cross-Border Customs Checkpoint"),
+                        customsPicker,
+                        AccentButton("Record Customs Scan (Offline Sync Ready)", nameof(WarehouseOperationsViewModel.RecordCustomsScanCommand))
+                    }
+                })
             }
-        }));
+        });
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)

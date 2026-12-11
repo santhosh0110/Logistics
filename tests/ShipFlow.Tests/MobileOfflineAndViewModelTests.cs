@@ -125,6 +125,81 @@ public sealed class MobileOfflineAndViewModelTests : IAsyncLifetime
         nav.LastRoute.Should().Be("//dashboard");
     }
 
+    [Fact]
+    public async Task MobileLocalizationAndProfilePreferences_SupportRtlImperialTimezoneAndRemoteSync()
+    {
+        var localization = new MobileLocalizationService();
+        localization.IsRtl.Should().BeFalse();
+        localization.FormatWeight(10m).Should().Be("10.000 kg");
+
+        localization.Language = "ar";
+        localization.UnitSystem = "IMPERIAL";
+        localization.TimeZoneId = "Asia/Dubai";
+        localization.IsDarkTheme = true;
+
+        localization.IsRtl.Should().BeTrue();
+        localization.Translate("Scanner").Should().Be("ماسح الباركود");
+        localization.FormatWeight(10m).Should().Contain("lb");
+        localization.FormatTimestamp(new DateTime(2026, 12, 11, 10, 0, 0, DateTimeKind.Utc)).Should().Contain("2026-12-11");
+
+        var tokenStore = new InMemoryTokenStore();
+        var connectivity = new FakeConnectivityService { IsOnline = true };
+        var apiClient = new FakeMobileApiClient();
+        var engine = new OfflineSyncEngine(_database, apiClient, connectivity, tokenStore);
+        var nav = new FakeNavigationService();
+
+        var initialUser = new UserProfileDto(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "GLB",
+            "Global Cargo",
+            "courier@global.test",
+            "Courier One",
+            "TENANT",
+            "Mobile",
+            false,
+            [new BranchSummaryDto(Guid.NewGuid(), "DXB", "Dubai Hub", "ORIGIN")],
+            ["COURIER"],
+            ["mobile.access"],
+            "en",
+            "METRIC",
+            "UTC");
+        await tokenStore.SaveBootstrapMetadataAsync(
+            initialUser,
+            new CompanySettingDto(5000m, "VAT", 5m, 3, true, true, false, true, true));
+
+        var vm = new ProfileSettingsViewModel(tokenStore, apiClient, engine, nav, localization);
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        vm.SelectedLanguage = "ar";
+        vm.SelectedUnitSystem = "IMPERIAL";
+        vm.SelectedTimeZoneId = "Asia/Dubai";
+        vm.IsDarkTheme = true;
+
+        await vm.SaveSettingsCommand.ExecuteAsync(null);
+
+        localization.IsRtl.Should().BeTrue();
+        localization.UnitSystem.Should().Be("IMPERIAL");
+        localization.IsDarkTheme.Should().BeTrue();
+        apiClient.LastPreferencesUpdate.Should().NotBeNull();
+        apiClient.LastPreferencesUpdate!.PreferredLanguage.Should().Be("ar");
+        apiClient.LastPreferencesUpdate.PreferredUnitSystem.Should().Be("IMPERIAL");
+        apiClient.LastPreferencesUpdate.PreferredTimeZoneId.Should().Be("Asia/Dubai");
+        vm.StatusMessage.Should().Contain("synced");
+
+        connectivity.SetOnline(false);
+        var whVm = new WarehouseOperationsViewModel(engine, apiClient, tokenStore)
+        {
+            AwbNumber = "sf99008877",
+            CustomsAction = "CLEARANCE",
+            Notes = "Heathrow port gate"
+        };
+        await whVm.RecordCustomsScanCommand.ExecuteAsync(null);
+        var customQueued = await _database.GetAllQueueItemsAsync();
+        customQueued.Should().ContainSingle(q => q.OperationType == "CUSTOMS_SCAN" && q.AwbNumber == "sf99008877");
+        customQueued.Single(q => q.OperationType == "CUSTOMS_SCAN").PayloadJson.Should().Contain("CLEARANCE");
+    }
+
     private sealed class InMemoryTokenStore : ISecureTokenStore
     {
         private string? _access = "token";
@@ -188,7 +263,29 @@ public sealed class MobileOfflineAndViewModelTests : IAsyncLifetime
         public Task<ManifestDto> CloseManifestAsync(Guid manifestId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<ManifestDto> DispatchManifestAsync(Guid manifestId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<WarehouseScanResultDto> ReceiveDestinationAsync(ReceiveDestinationRequest request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public UpdateUserPreferencesRequest? LastPreferencesUpdate { get; private set; }
         public Task RecordTransitEventAsync(Guid manifestId, RecordTransitEventRequest request, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<PodMediaUploadResultDto> UploadPodMediaAsync(Guid shipmentId, Stream fileStream, string fileName, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
+        public Task<UserProfileDto> UpdatePreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default)
+        {
+            LastPreferencesUpdate = request;
+            return Task.FromResult(new UserProfileDto(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "GLB",
+                "Global Cargo",
+                "courier@global.test",
+                "Courier One",
+                "TENANT",
+                "Mobile",
+                false,
+                [],
+                ["COURIER"],
+                ["mobile.access"],
+                request.PreferredLanguage,
+                request.PreferredUnitSystem,
+                request.PreferredTimeZoneId));
+        }
     }
 }
