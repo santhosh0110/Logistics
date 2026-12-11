@@ -41,6 +41,14 @@ export interface PublicTracking {
   bookedAtUtc: string;
   deliveredAtUtc: string | null;
   timeline: PublicTrackingMilestone[];
+  brandDisplayName?: string | null;
+  brandLogoUrl?: string | null;
+  brandPrimaryColor?: string | null;
+  brandAccentColor?: string | null;
+  isInternational?: boolean;
+  originCountryCode?: string | null;
+  destinationCountryCode?: string | null;
+  customsStatus?: string | null;
 }
 
 export interface Branch {
@@ -105,6 +113,9 @@ export interface ShipmentSummary {
   originBranchId: string;
   destinationBranchId: string;
   bookedAtUtc: string;
+  currencyCode?: string;
+  isInternational?: boolean;
+  customsStatus?: string;
 }
 
 export interface ShipmentDetail extends ShipmentSummary {
@@ -118,8 +129,31 @@ export interface ShipmentDetail extends ShipmentSummary {
   taxAmount: number;
   codAmount: number;
   deliveredAtUtc: string | null;
+  hsCode?: string | null;
+  incoterm?: string | null;
+  customsDutyAmount?: number;
   packages: { id: string; description: string; quantity: number; weightKg: number; lengthCm: number; widthCm: number; heightCm: number; volumetricWeightKg: number }[];
   trackings: { id: string; status: string; locationSummary: string; remarks: string | null; eventUtc: string }[];
+}
+
+export interface CommercialInvoice {
+  awbNumber: string;
+  htmlDocument: string;
+}
+
+export interface ThermalLabel {
+  awbNumber: string;
+  html4x6Document: string;
+}
+
+export interface CustomerGdprExport {
+  customerId: string;
+  customerCode: string;
+  name: string;
+  email: string;
+  exportedAtUtc: string;
+  savedAddresses: unknown[];
+  shipmentsSummary: unknown[];
 }
 
 export interface ShipmentLabel {

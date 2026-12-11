@@ -11,6 +11,28 @@
   --sf-danger-bg: #FFE4E6;
 }
 
+:root[data-theme='dark'] {
+  --sf-bg-canvas: #0B1120;
+  --sf-bg-surface: #111827;
+  --sf-border: #1F2937;
+  --sf-text-primary: #F1F5F9;
+  --sf-text-muted: #94A3B8;
+  --sf-brand-primary: #60A5FA;
+  --sf-brand-accent: #38BDF8;
+}
+
+:root[data-theme='dark'] .sf-input,
+:root[data-theme='dark'] .sf-select,
+:root[data-theme='dark'] .sf-textarea,
+:root[data-theme='dark'] .sf-btn-secondary {
+  background: #1E293B;
+  color: #F1F5F9;
+}
+
+:root[data-theme='dark'] .sf-table th {
+  background: #1E293B;
+}
+
 * { box-sizing: border-box; }
 
 body {

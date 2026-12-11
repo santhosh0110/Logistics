@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiRequest, ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Drawer, EmptyState, ErrorBanner, LoadingState, PageHeader, ShipmentStatusBadge } from '../components/ui';
+import { useGlobal } from '../i18n/globalContext';
 import type {
   Branch,
   CustomerItem,
@@ -39,6 +40,13 @@ export function AdminBookShipmentPage() {
   const [receiverName, setReceiverName] = useState('');
   const [receiverPhone, setReceiverPhone] = useState('');
   const [receiverCity, setReceiverCity] = useState('');
+  const [isInternational, setIsInternational] = useState(false);
+  const [originCountryCode, setOriginCountryCode] = useState('US');
+  const [destinationCountryCode, setDestinationCountryCode] = useState('DE');
+  const [hsCode, setHsCode] = useState('');
+  const [incoterm, setIncoterm] = useState('DAP');
+  const [declaredCustomsValue, setDeclaredCustomsValue] = useState('100');
+  const [transactionCurrencyCode, setTransactionCurrencyCode] = useState('');
   const [quote, setQuote] = useState<RateEstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,10 +75,18 @@ export function AdminBookShipmentPage() {
         headers: { 'Idempotency-Key': crypto.randomUUID() },
         body: JSON.stringify({
           customerId, originBranchId, destinationBranchId, serviceTypeId,
-          senderName, senderPhone, senderAddress: { addressLine1: 'Origin Address', city: senderCity, state: 'NA', postalCode: '00000', country: 'US' },
-          receiverName, receiverPhone, receiverAddress: { addressLine1: 'Dest Address', city: receiverCity, state: 'NA', postalCode: '00000', country: 'US' },
+          senderName, senderPhone, senderAddress: { addressLine1: 'Origin Address', city: senderCity, state: 'NA', postalCode: '00000', country: originCountryCode },
+          receiverName, receiverPhone, receiverAddress: { addressLine1: 'Dest Address', city: receiverCity, state: 'NA', postalCode: '00000', country: destinationCountryCode },
           paymentMode, codAmount: Number(codAmount),
           packages: [{ description: 'Parcel', quantity: 1, weightKg: Number(weightKg), lengthCm: Number(lengthCm), widthCm: Number(widthCm), heightCm: Number(heightCm) }],
+          transactionCurrencyCode: transactionCurrencyCode.trim() || null,
+          isInternational,
+          originCountryCode: isInternational ? originCountryCode.trim().toUpperCase() : null,
+          destinationCountryCode: isInternational ? destinationCountryCode.trim().toUpperCase() : null,
+          incoterm: isInternational ? incoterm : null,
+          hsCode: isInternational ? hsCode.trim() : null,
+          declaredCustomsValue: isInternational ? Number(declaredCustomsValue) : null,
+          contentDescription: isInternational ? 'Commercial Parcel' : null,
         }),
       });
       navigate('/shipments');
@@ -131,6 +147,27 @@ export function AdminBookShipmentPage() {
           <div className="sf-field"><label>Receiver Name</label><input className="sf-input" value={receiverName} onChange={(e) => setReceiverName(e.target.value)} required /></div>
           <div className="sf-field"><label>Receiver Phone</label><input className="sf-input" value={receiverPhone} onChange={(e) => setReceiverPhone(e.target.value)} required /></div>
           <div className="sf-field"><label>Receiver City</label><input className="sf-input" value={receiverCity} onChange={(e) => setReceiverCity(e.target.value)} required /></div>
+          <div className="sf-field"><label>Currency (ISO, optional)</label><input className="sf-input" placeholder="e.g. EUR" value={transactionCurrencyCode} onChange={(e) => setTransactionCurrencyCode(e.target.value)} /></div>
+          <div className="sf-field" style={{ justifyContent: 'flex-end' }}>
+            <label><input type="checkbox" checked={isInternational} onChange={(e) => setIsInternational(e.target.checked)} /> International Customs Shipment</label>
+          </div>
+          {isInternational && (
+            <>
+              <div className="sf-field"><label>Origin Country</label><input className="sf-input" value={originCountryCode} onChange={(e) => setOriginCountryCode(e.target.value)} required /></div>
+              <div className="sf-field"><label>Dest Country</label><input className="sf-input" value={destinationCountryCode} onChange={(e) => setDestinationCountryCode(e.target.value)} required /></div>
+              <div className="sf-field"><label>HS Tariff Code</label><input className="sf-input" value={hsCode} onChange={(e) => setHsCode(e.target.value)} required placeholder="8517.13" /></div>
+              <div className="sf-field">
+                <label>Incoterm</label>
+                <select className="sf-select" value={incoterm} onChange={(e) => setIncoterm(e.target.value)}>
+                  <option value="DAP">DAP</option>
+                  <option value="DDP">DDP</option>
+                  <option value="DDU">DDU</option>
+                  <option value="EXW">EXW</option>
+                </select>
+              </div>
+              <div className="sf-field"><label>Declared Customs Value</label><input className="sf-input" type="number" step="0.01" value={declaredCustomsValue} onChange={(e) => setDeclaredCustomsValue(e.target.value)} required /></div>
+            </>
+          )}
         </div>
         <div className="sf-row" style={{ marginTop: '1rem' }}>
           <button type="button" className="sf-btn sf-btn-accent" onClick={() => void runEstimate()}>Preview Quote</button>
@@ -144,6 +181,7 @@ export function AdminBookShipmentPage() {
 
 export function AdminShipmentsPage() {
   const qc = useQueryClient();
+  const { formatWeight, formatDateTime } = useGlobal();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -162,7 +200,7 @@ export function AdminShipmentsPage() {
   });
 
   const mutateState = useMutation({
-    mutationFn: ({ id, action }: { id: string; action: 'hold' | 'release-hold' | 'cancel' }) =>
+    mutationFn: ({ id, action }: { id: string; action: 'hold' | 'release-hold' | 'cancel' | 'customs-clearance' | 'customs-hold' | 'customs-release' }) =>
       apiRequest<ShipmentDetail>(`/api/v1/shipments/${id}/${action}`, {
         method: 'POST',
         body: JSON.stringify({ reason: actionReason }),
@@ -175,23 +213,47 @@ export function AdminShipmentsPage() {
     onError: (err) => setActionError(err instanceof ApiError ? err.detail : 'State action failed'),
   });
 
+  const exportCsv = () => {
+    if (!data?.items.length) return;
+    const rows = [
+      ['AWB', 'Status', 'PaymentMode', 'PaymentStatus', 'Currency', 'Total', 'WeightKg', 'International', 'CustomsStatus'].join(','),
+      ...data.items.map((s) =>
+        [s.awbNumber, s.currentStatus, s.paymentMode, s.paymentStatus, s.currencyCode ?? 'USD', s.totalAmount.toFixed(2), s.chargeableWeightKg.toFixed(3), String(Boolean(s.isInternational)), s.customsStatus ?? 'NOT_REQUIRED'].join(',')
+      ),
+    ];
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `shipflow-shipments-${Date.now()}.csv`;
+    link.click();
+  };
+
+  const openHtml = (html: string) => {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    window.open(URL.createObjectURL(blob), '_blank', 'noopener');
+  };
+
   return (
     <div>
       <PageHeader
         title="Shipment Operations"
-        subtitle="Master shipment directory, slide-over timeline, holds, and cancellations"
+        subtitle="Master shipment directory, cross-border customs, thermal labels & CSV export"
         actions={
           <div className="sf-row">
             <input className="sf-input" style={{ width: '210px' }} placeholder="Search AWB / Name" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select className="sf-select" style={{ width: '180px' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <select className="sf-select" style={{ width: '190px' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="">All Statuses</option>
               <option value="BOOKED">BOOKED</option>
               <option value="ORIGIN_RECEIVED">ORIGIN_RECEIVED</option>
+              <option value="CUSTOMS_CLEARANCE">CUSTOMS_CLEARANCE</option>
+              <option value="CUSTOMS_HELD">CUSTOMS_HELD</option>
               <option value="IN_TRANSIT">IN_TRANSIT</option>
               <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
               <option value="DELIVERED">DELIVERED</option>
               <option value="ON_HOLD">ON_HOLD</option>
             </select>
+            <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={exportCsv}>Export CSV</button>
           </div>
         }
       />
@@ -206,11 +268,11 @@ export function AdminShipmentsPage() {
             <tbody>
               {data.items.map((s) => (
                 <tr key={s.id}>
-                  <td><strong>{s.awbNumber}</strong></td>
+                  <td><strong>{s.awbNumber}</strong> {s.isInternational && <span className="sf-badge sf-badge-indigo">INTL</span>}</td>
                   <td><ShipmentStatusBadge status={s.currentStatus} /></td>
                   <td>{s.paymentMode} / {s.paymentStatus}</td>
-                  <td>{s.chargeableWeightKg.toFixed(3)} kg</td>
-                  <td>${s.totalAmount.toFixed(2)}</td>
+                  <td>{formatWeight(s.chargeableWeightKg)}</td>
+                  <td>{s.currencyCode ?? 'USD'} {s.totalAmount.toFixed(2)}</td>
                   <td><button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => setSelectedId(s.id)}>Inspect</button></td>
                 </tr>
               ))}
@@ -223,11 +285,18 @@ export function AdminShipmentsPage() {
         {detail && (
           <div style={{ display: 'grid', gap: '0.9rem' }}>
             {actionError && <ErrorBanner message={actionError} />}
-            <div><ShipmentStatusBadge status={detail.currentStatus} /> <span style={{ marginLeft: '0.5rem' }}>{detail.senderName} → {detail.receiverName}</span></div>
+            <div><ShipmentStatusBadge status={detail.currentStatus} /> <span style={{ marginInlineStart: '0.5rem' }}>{detail.senderName} → {detail.receiverName}</span></div>
+            <div className="sf-row">
+              <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => void apiRequest<{ html4x6Document: string }>(`/api/v1/shipments/${detail.id}/thermal-label`).then((r) => openHtml(r.html4x6Document))}>Print 4x6 Label</button>
+              <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => void apiRequest<{ htmlDocument: string }>(`/api/v1/shipments/${detail.id}/commercial-invoice`).then((r) => openHtml(r.htmlDocument))}>Commercial Invoice</button>
+            </div>
             <div className="sf-row">
               <input className="sf-input" value={actionReason} onChange={(e) => setActionReason(e.target.value)} placeholder="Reason / remarks" />
               <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => mutateState.mutate({ id: detail.id, action: 'hold' })}>Hold</button>
               <button type="button" className="sf-btn sf-btn-accent sf-btn-sm" onClick={() => mutateState.mutate({ id: detail.id, action: 'release-hold' })}>Release</button>
+              <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => mutateState.mutate({ id: detail.id, action: 'customs-clearance' })}>Customs In</button>
+              <button type="button" className="sf-btn sf-btn-danger sf-btn-sm" onClick={() => mutateState.mutate({ id: detail.id, action: 'customs-hold' })}>Customs Hold</button>
+              <button type="button" className="sf-btn sf-btn-accent sf-btn-sm" onClick={() => mutateState.mutate({ id: detail.id, action: 'customs-release' })}>Customs Release</button>
               <button type="button" className="sf-btn sf-btn-danger sf-btn-sm" onClick={() => mutateState.mutate({ id: detail.id, action: 'cancel' })}>Cancel</button>
             </div>
             <div>
@@ -235,7 +304,7 @@ export function AdminShipmentsPage() {
               {detail.trackings.map((t) => (
                 <div key={t.id} style={{ padding: '0.45rem 0', borderBottom: '1px solid var(--sf-border)', fontSize: '0.84rem' }}>
                   <ShipmentStatusBadge status={t.status} /> <strong>{t.locationSummary}</strong>
-                  <div style={{ color: 'var(--sf-text-muted)' }}>{t.remarks} • {new Date(t.eventUtc).toLocaleString()}</div>
+                  <div style={{ color: 'var(--sf-text-muted)' }}>{t.remarks} • {formatDateTime(t.eventUtc)}</div>
                 </div>
               ))}
             </div>

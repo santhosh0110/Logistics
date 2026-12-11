@@ -1,11 +1,11 @@
 export function ShipmentStatusBadge({ status }: { status: string }) {
   const s = status.toUpperCase();
   let cls = 'sf-badge-blue';
-  if (['ORIGIN_RECEIVED', 'SORTED', 'BAGGED'].includes(s)) cls = 'sf-badge-indigo';
+  if (['ORIGIN_RECEIVED', 'SORTED', 'BAGGED', 'CUSTOMS_CLEARANCE'].includes(s)) cls = 'sf-badge-indigo';
   else if (['DISPATCHED', 'IN_TRANSIT', 'DESTINATION_RECEIVED'].includes(s)) cls = 'sf-badge-cyan';
   else if (s === 'OUT_FOR_DELIVERY') cls = 'sf-badge-amber';
   else if (['DELIVERED', 'PAID'].includes(s)) cls = 'sf-badge-emerald';
-  else if (['DELIVERY_FAILED', 'ON_HOLD', 'DAMAGED', 'LOST', 'CANCELLED', 'VOID'].includes(s)) cls = 'sf-badge-rose';
+  else if (['DELIVERY_FAILED', 'ON_HOLD', 'CUSTOMS_HELD', 'DAMAGED', 'LOST', 'CANCELLED', 'VOID'].includes(s)) cls = 'sf-badge-rose';
   else if (['RETURN_INITIATED', 'RETURN_IN_TRANSIT', 'RETURNED'].includes(s)) cls = 'sf-badge-orange';
 
   return <span className={`sf-badge ${cls}`}>{status}</span>;

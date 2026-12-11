@@ -22,8 +22,8 @@
 | `FEAT-013` | Invoices, Payments & 2-Step COD | `REQ-BILL-001`, `REQ-PAY-001` | `SF-013` | `COMPLETED` | `COMPLETED` | `COMPLETED` | `COMPLETED` | `COMPLETED` |
 | `FEAT-014` | SignalR, Notifications, Reports & Audit | `REQ-RT-001`, `REQ-REP-001` | `SF-013` | `COMPLETED` | `COMPLETED` | `COMPLETED` | `COMPLETED` | `COMPLETED` |
 | `FEAT-015` | Mobile SQLite Offline Sync & Idempotency | `REQ-MOB-001` | `SF-015` | `COMPLETED` | `COMPLETED` | N/A | `COMPLETED` | `COMPLETED` |
-| `FEAT-016` | Multi-Language i18n, RTL & Timezone/Units | `BR-GLB-001` | `SF-018` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | `NOT_STARTED` | `COMPLETED` |
-| `FEAT-017` | Multi-Currency FX Rates & Snapshot Billing | `BR-GLB-002` | `SF-018` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | N/A | `COMPLETED` |
-| `FEAT-018` | Cross-Border Customs (`CUSTOMS_CLEARANCE`/`CUSTOMS_HELD`) & Commercial Invoice | `BR-GLB-003` | `SF-018` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | `NOT_STARTED` | `COMPLETED` |
-| `FEAT-019` | White-Label Tenant Branding & 4x6 Thermal Label | `BR-GLB-004` | `SF-018` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | N/A | `COMPLETED` |
-| `FEAT-020` | Tenant API Keys, HMAC Webhooks & GDPR Compliance | `BR-GLB-005` | `SF-018` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | N/A | `COMPLETED` |
+| `FEAT-016` | Multi-Language i18n, RTL & Timezone/Units | `BR-GLB-001` | `SF-018` | `COMPLETED` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | `COMPLETED` |
+| `FEAT-017` | Multi-Currency FX Rates & Snapshot Billing | `BR-GLB-002` | `SF-018` | `COMPLETED` | `COMPLETED` | `COMPLETED` | N/A | `COMPLETED` |
+| `FEAT-018` | Cross-Border Customs (`CUSTOMS_CLEARANCE`/`CUSTOMS_HELD`) & Commercial Invoice | `BR-GLB-003` | `SF-018` | `COMPLETED` | `COMPLETED` | `COMPLETED` | `IN_PROGRESS` | `COMPLETED` |
+| `FEAT-019` | White-Label Tenant Branding & 4x6 Thermal Label | `BR-GLB-004` | `SF-018` | `COMPLETED` | `COMPLETED` | `COMPLETED` | N/A | `COMPLETED` |
+| `FEAT-020` | Tenant API Keys, HMAC Webhooks & GDPR Compliance | `BR-GLB-005` | `SF-018` | `COMPLETED` | `COMPLETED` | `COMPLETED` | N/A | `COMPLETED` |
