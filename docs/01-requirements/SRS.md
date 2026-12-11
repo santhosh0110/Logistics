@@ -38,6 +38,11 @@ All shipment status transitions MUST pass through `IShipmentStateMachine.Transit
 | `BAGGED` | `DISPATCHED` | `TEN-03..04`, `MOB-04` | Origin / Hub Branch | Parent `Bag` is `SEALED` and included in closed `Manifest` with Vehicle + Driver |
 | `DISPATCHED` | `IN_TRANSIT` | `MOB-05`, `TEN-04`, `MOB-04` | Origin / Hub / Transit | Manifest departure confirmed or first transit checkpoint recorded |
 | `IN_TRANSIT` | `IN_TRANSIT` | `MOB-05`, `MOB-04`, `TEN-04` | Intermediate Hub | Intermediate hub arrival/transfer leg recorded (`TransitEvents`) |
+| `IN_TRANSIT` | `CUSTOMS_CLEARANCE` | `TEN-03..04`, `TEN-06`, `MOB-04` | Gateway / Hub | International shipment (`IsInternational = true`) cleared for border entry/exit inspection |
+| `CUSTOMS_CLEARANCE` | `CUSTOMS_HELD` | `TEN-03..04`, `TEN-08` | Gateway / Customs | Customs hold reason & inspection code recorded |
+| `CUSTOMS_HELD` | `CUSTOMS_CLEARANCE` | `TEN-03..04` | Gateway / Customs | Customs clearance documentation/duty resolved |
+| `CUSTOMS_CLEARANCE` | `DESTINATION_RECEIVED` | `TEN-06`, `MOB-03..04`, `TEN-03` | Destination Branch | Released from customs and scanned into `Shipment.DestinationBranchId` |
+| `CUSTOMS_CLEARANCE` | `IN_TRANSIT` | `TEN-04`, `MOB-04..05` | Gateway / Transit | Released from origin export customs into international line-haul |
 | `IN_TRANSIT` | `DESTINATION_RECEIVED` | `TEN-06`, `MOB-03..04`, `TEN-03` | Destination Branch | Branch matches `Shipment.DestinationBranchId`; manifest/AWB scan + discrepancy check |
 | `DESTINATION_RECEIVED` | `OUT_FOR_DELIVERY` | `TEN-03..04`, `MOB-06` | Destination Branch | Active Delivery Agent (`MOB-02`) assigned (`DeliveryAssignment`) |
 | `OUT_FOR_DELIVERY` | `DELIVERED` | `MOB-02`, `TEN-03` | Destination Branch | Assigned agent (or manager override); all company-configured POD rules satisfied (`BR-SHIP-008`) |
