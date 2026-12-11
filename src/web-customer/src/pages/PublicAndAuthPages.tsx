@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { apiRequest, ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner, LoadingState, ShipmentStatusBadge } from '../components/ui';
+import { useGlobal } from '../i18n/globalContext';
 import type { PublicTracking } from '../types/api';
 
 const loginSchema = z.object({
@@ -15,6 +16,7 @@ const loginSchema = z.object({
 export function PublicTrackingPage() {
   const { awb: paramAwb } = useParams<{ awb: string }>();
   const navigate = useNavigate();
+  const { t, formatDateTime } = useGlobal();
   const [awbInput, setAwbInput] = useState(paramAwb ?? '');
   const activeAwb = (paramAwb ?? '').trim().toUpperCase();
 
@@ -33,13 +35,21 @@ export function PublicTrackingPage() {
     }
   };
 
+  const heroStyle = data?.brandPrimaryColor
+    ? { background: `linear-gradient(135deg, ${data.brandPrimaryColor}, ${data.brandAccentColor ?? '#0284C7'})` }
+    : undefined;
+
   return (
     <div>
-      <section className="sf-hero">
-        <h1 style={{ margin: 0, fontSize: '1.85rem' }}>Track Your Shipment</h1>
-        <p style={{ margin: '0.4rem 0 1.1rem', opacity: 0.9 }}>
-          Enter your Air Waybill (AWB) number for real-time milestone updates.
-        </p>
+      <section className="sf-hero" style={heroStyle}>
+        {data?.brandDisplayName && (
+          <div className="sf-row" style={{ marginBottom: '0.5rem' }}>
+            {data.brandLogoUrl && <img src={data.brandLogoUrl} alt={data.brandDisplayName} style={{ height: '28px', borderRadius: '4px' }} />}
+            <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{data.brandDisplayName}</span>
+          </div>
+        )}
+        <h1 style={{ margin: 0, fontSize: '1.85rem' }}>{t('trackTitle')}</h1>
+        <p style={{ margin: '0.4rem 0 1.1rem', opacity: 0.9 }}>{t('trackSubtitle')}</p>
         <form onSubmit={handleSearch} className="sf-row" style={{ maxWidth: '540px' }}>
           <input
             aria-label="AWB Number"
@@ -49,7 +59,7 @@ export function PublicTrackingPage() {
             onChange={(e) => setAwbInput(e.target.value)}
             style={{ flex: 1 }}
           />
-          <button type="submit" className="sf-btn sf-btn-primary">Track</button>
+          <button type="submit" className="sf-btn sf-btn-primary">{t('trackBtn')}</button>
         </form>
       </section>
 
@@ -60,9 +70,10 @@ export function PublicTrackingPage() {
         <section className="sf-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
-              <h2 style={{ margin: 0, color: 'var(--sf-brand-primary)' }}>AWB {data.awbNumber}</h2>
+              <h2 style={{ margin: 0, color: data.brandPrimaryColor ?? 'var(--sf-brand-primary)' }}>AWB {data.awbNumber}</h2>
               <p style={{ margin: '0.25rem 0 0', color: 'var(--sf-text-muted)' }}>
-                {data.originCity} → {data.destinationCity} • {data.serviceTypeName}
+                {data.originCity}{data.originCountryCode ? ` (${data.originCountryCode})` : ''} → {data.destinationCity}{data.destinationCountryCode ? ` (${data.destinationCountryCode})` : ''} • {data.serviceTypeName}
+                {data.isInternational && data.customsStatus ? ` • Customs: ${data.customsStatus}` : ''}
               </p>
             </div>
             <ShipmentStatusBadge status={data.currentStatus} />
@@ -72,12 +83,12 @@ export function PublicTrackingPage() {
             <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem' }}>Tracking Timeline</h3>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.65rem' }}>
               {data.timeline.map((m, idx) => (
-                <li key={`${m.status}-${idx}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.6rem 0.75rem', background: '#F8FAFC', borderRadius: '0.45rem' }}>
+                <li key={`${m.status}-${idx}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.6rem 0.75rem', background: 'var(--sf-bg-canvas)', borderRadius: '0.45rem' }}>
                   <div>
                     <ShipmentStatusBadge status={m.status} />
-                    <span style={{ marginLeft: '0.6rem', fontWeight: 500 }}>{m.locationSummary}</span>
+                    <span style={{ marginInlineStart: '0.6rem', fontWeight: 500 }}>{m.locationSummary}</span>
                   </div>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--sf-text-muted)' }}>{new Date(m.eventUtc).toLocaleString()}</span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--sf-text-muted)' }}>{formatDateTime(m.eventUtc)}</span>
                 </li>
               ))}
             </ul>

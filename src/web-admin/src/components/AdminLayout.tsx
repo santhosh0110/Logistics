@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import {
-  BarChart3, Bell, Boxes, Building2, ClipboardList, CreditCard, FileText, GitBranch,
+  BarChart3, Bell, Boxes, Building2, ClipboardList, CreditCard, FileText, GitBranch, Globe2,
   LayoutDashboard, LogOut, Menu, Navigation, PackageCheck, PackagePlus, Receipt,
   ScrollText, Settings, Shield, Truck, UserCog, Users, Warehouse
 } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { GlobalControls, useGlobal } from '../i18n/globalContext';
 
 export function AdminLayout() {
   const { user, activeBranchId, setActiveBranchId, logout } = useAuth();
+  const { t } = useGlobal();
   const [collapsed, setCollapsed] = useState(false);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) => `sf-nav-link${isActive ? ' active' : ''}`;
@@ -51,6 +53,7 @@ export function AdminLayout() {
         <NavLink to="/users" className={navLinkClass}><Users size={15} />{!collapsed && 'Users'}</NavLink>
         <NavLink to="/roles" className={navLinkClass}><Shield size={15} />{!collapsed && 'Roles & RBAC'}</NavLink>
         <NavLink to="/notifications" className={navLinkClass}><Bell size={15} />{!collapsed && 'Notifications'}</NavLink>
+        <NavLink to="/global" className={navLinkClass}><Globe2 size={15} />{!collapsed && t('globalHub')}</NavLink>
         <NavLink to="/settings" className={navLinkClass}><Settings size={15} />{!collapsed && 'Settings'}</NavLink>
         <NavLink to="/audit-logs" className={navLinkClass}><ScrollText size={15} />{!collapsed && 'Audit Logs'}</NavLink>
       </aside>
@@ -72,12 +75,13 @@ export function AdminLayout() {
             </select>
           </div>
           <div className="sf-row">
+            <GlobalControls />
             <Link to="/notifications" aria-label="Notifications" className="sf-btn sf-btn-secondary sf-btn-sm">
-              <Bell size={14} /> Alerts
+              <Bell size={14} /> {t('alerts')}
             </Link>
             <span style={{ fontSize: '0.84rem', color: 'var(--sf-text-muted)' }}>{user?.fullName}</span>
             <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => void logout()}>
-              <LogOut size={14} /> Logout
+              <LogOut size={14} /> {t('logout')}
             </button>
           </div>
         </header>
