@@ -122,6 +122,29 @@ public sealed class ShipmentStateMachine : IShipmentStateMachine
         [(ShipmentStatus.IN_TRANSIT, ShipmentStatus.DESTINATION_RECEIVED)] = new(
             [SystemRoleTemplates.WarehouseStaff, SystemRoleTemplates.BranchManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
             BranchConstraint.Destination),
+        [(ShipmentStatus.ORIGIN_RECEIVED, ShipmentStatus.CUSTOMS_CLEARANCE)] = new(
+            [SystemRoleTemplates.WarehouseStaff, SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Any),
+        [(ShipmentStatus.DISPATCHED, ShipmentStatus.CUSTOMS_CLEARANCE)] = new(
+            [SystemRoleTemplates.TransportDriver, SystemRoleTemplates.WarehouseStaff, SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Any),
+        [(ShipmentStatus.IN_TRANSIT, ShipmentStatus.CUSTOMS_CLEARANCE)] = new(
+            [SystemRoleTemplates.TransportDriver, SystemRoleTemplates.WarehouseStaff, SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Any),
+        [(ShipmentStatus.CUSTOMS_CLEARANCE, ShipmentStatus.CUSTOMS_HELD)] = new(
+            [SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CustomerSupportStaff, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Any,
+            RequiresRemarks: true),
+        [(ShipmentStatus.CUSTOMS_HELD, ShipmentStatus.CUSTOMS_CLEARANCE)] = new(
+            [SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Any,
+            RequiresRemarks: true),
+        [(ShipmentStatus.CUSTOMS_CLEARANCE, ShipmentStatus.IN_TRANSIT)] = new(
+            [SystemRoleTemplates.TransportDriver, SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Any),
+        [(ShipmentStatus.CUSTOMS_CLEARANCE, ShipmentStatus.DESTINATION_RECEIVED)] = new(
+            [SystemRoleTemplates.WarehouseStaff, SystemRoleTemplates.BranchManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
+            BranchConstraint.Destination),
 
         [(ShipmentStatus.DESTINATION_RECEIVED, ShipmentStatus.OUT_FOR_DELIVERY)] = new(
             [SystemRoleTemplates.BranchManager, SystemRoleTemplates.OperationsManager, SystemRoleTemplates.CompanyOwner, SystemRoleTemplates.CompanyAdmin],
@@ -216,6 +239,20 @@ public sealed class ShipmentStateMachine : IShipmentStateMachine
         if (toStatus == ShipmentStatus.DELIVERED)
         {
             shipment.DeliveredAtUtc = context.EventUtc;
+        }
+
+        if (toStatus == ShipmentStatus.CUSTOMS_CLEARANCE)
+        {
+            shipment.CustomsStatus = CustomsStatus.IN_CLEARANCE;
+        }
+        else if (toStatus == ShipmentStatus.CUSTOMS_HELD)
+        {
+            shipment.CustomsStatus = CustomsStatus.HELD;
+        }
+        else if (fromStatus == ShipmentStatus.CUSTOMS_CLEARANCE &&
+                 toStatus is ShipmentStatus.IN_TRANSIT or ShipmentStatus.DESTINATION_RECEIVED)
+        {
+            shipment.CustomsStatus = CustomsStatus.CLEARED;
         }
 
         shipment.CurrentStatus = toStatus;

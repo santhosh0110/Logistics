@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipFlow.Api.Authorization;
+using ShipFlow.Application.Global;
 using ShipFlow.Application.Organization;
 using ShipFlow.Application.Platform;
 using ShipFlow.Domain.Constants;
@@ -13,10 +14,12 @@ namespace ShipFlow.Api.Controllers;
 public sealed class CompaniesController : ControllerBase
 {
     private readonly ICompanyService _companyService;
+    private readonly IBrandingService _brandingService;
 
-    public CompaniesController(ICompanyService companyService)
+    public CompaniesController(ICompanyService companyService, IBrandingService brandingService)
     {
         _companyService = companyService;
+        _brandingService = brandingService;
     }
 
     [HttpGet("current")]
@@ -63,6 +66,17 @@ public sealed class CompaniesController : ControllerBase
     {
         return Ok(await _companyService.UpgradeSubscriptionAsync(request, cancellationToken));
     }
+
+    [HttpGet("branding")]
+    public async Task<ActionResult<CompanyBrandingDto>> GetBranding(CancellationToken cancellationToken)
+        => Ok(await _brandingService.GetBrandingAsync(cancellationToken));
+
+    [HasPermission(SystemPermissions.CompanyManage)]
+    [HttpPut("branding")]
+    public async Task<ActionResult<CompanyBrandingDto>> UpdateBranding(
+        [FromBody] UpdateCompanyBrandingRequest request,
+        CancellationToken cancellationToken)
+        => Ok(await _brandingService.UpdateBrandingAsync(request, cancellationToken));
 }
 
 [ApiController]

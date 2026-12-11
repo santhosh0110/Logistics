@@ -160,6 +160,27 @@ public sealed class ProfileSettingsPage : ShipFlowPageBase
         branchPicker.SetBinding(Picker.ItemsSourceProperty, nameof(ProfileSettingsViewModel.Branches));
         branchPicker.SetBinding(Picker.SelectedItemProperty, nameof(ProfileSettingsViewModel.SelectedBranch), BindingMode.TwoWay);
 
+        var languagePicker = new Picker { Title = "Language (i18n / RTL)" };
+        languagePicker.SetBinding(Picker.ItemsSourceProperty, nameof(ProfileSettingsViewModel.Languages));
+        languagePicker.SetBinding(Picker.SelectedItemProperty, nameof(ProfileSettingsViewModel.SelectedLanguage), BindingMode.TwoWay);
+
+        var unitPicker = new Picker { Title = "Weight Units (METRIC / IMPERIAL)" };
+        unitPicker.SetBinding(Picker.ItemsSourceProperty, nameof(ProfileSettingsViewModel.UnitSystems));
+        unitPicker.SetBinding(Picker.SelectedItemProperty, nameof(ProfileSettingsViewModel.SelectedUnitSystem), BindingMode.TwoWay);
+
+        var tzPicker = new Picker { Title = "Display TimeZone (IANA)" };
+        tzPicker.SetBinding(Picker.ItemsSourceProperty, nameof(ProfileSettingsViewModel.TimeZones));
+        tzPicker.SetBinding(Picker.SelectedItemProperty, nameof(ProfileSettingsViewModel.SelectedTimeZoneId), BindingMode.TwoWay);
+
+        var darkSwitch = new Switch();
+        darkSwitch.SetBinding(Switch.IsToggledProperty, nameof(ProfileSettingsViewModel.IsDarkTheme), BindingMode.TwoWay);
+        var darkRow = new HorizontalStackLayout
+        {
+            Spacing = 12,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { Muted("Dark Mode"), darkSwitch }
+        };
+
         SetBody(new VerticalStackLayout
         {
             Spacing = 12,
@@ -171,10 +192,22 @@ public sealed class ProfileSettingsPage : ShipFlowPageBase
                     Spacing = 10,
                     Children =
                     {
+                        Heading("Global Preferences (v2.0)"),
+                        languagePicker,
+                        unitPicker,
+                        tzPicker,
+                        darkRow
+                    }
+                }),
+                Card(new VerticalStackLayout
+                {
+                    Spacing = 10,
+                    Children =
+                    {
                         Heading("Active Branch & Server"),
                         branchPicker,
                         InputField("API Base URL", nameof(ProfileSettingsViewModel.ApiBaseUrl), keyboard: Keyboard.Url),
-                        PrimaryButton("Save Settings", nameof(ProfileSettingsViewModel.SaveSettingsCommand)),
+                        PrimaryButton("Save Settings & Preferences", nameof(ProfileSettingsViewModel.SaveSettingsCommand)),
                         OutlineButton("Sign Out", nameof(ProfileSettingsViewModel.LogoutCommand))
                     }
                 })

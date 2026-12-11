@@ -66,4 +66,5 @@ public interface IMobileApiClient
     Task<WarehouseScanResultDto> ReceiveDestinationAsync(ReceiveDestinationRequest request, CancellationToken cancellationToken = default);
     Task RecordTransitEventAsync(Guid manifestId, RecordTransitEventRequest request, CancellationToken cancellationToken = default);
     Task<PodMediaUploadResultDto> UploadPodMediaAsync(Guid shipmentId, Stream fileStream, string fileName, CancellationToken cancellationToken = default);
+    Task<UserProfileDto> UpdatePreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default);
 }

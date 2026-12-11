@@ -8,11 +8,11 @@ namespace ShipFlow.Tests.Domain;
 public sealed class FoundationDomainTests
 {
     [Fact]
-    public void ShipmentStatus_ShouldContainAll19RequiredLifecycleStates()
+    public void ShipmentStatus_ShouldContainAll21RequiredLifecycleStates()
     {
         var values = Enum.GetNames<ShipmentStatus>();
 
-        values.Should().HaveCount(19);
+        values.Should().HaveCount(21);
         values.Should().Contain([
             "BOOKED",
             "PICKUP_ASSIGNED",
@@ -32,7 +32,9 @@ public sealed class FoundationDomainTests
             "CANCELLED",
             "ON_HOLD",
             "DAMAGED",
-            "LOST"
+            "LOST",
+            "CUSTOMS_CLEARANCE",
+            "CUSTOMS_HELD"
         ]);
     }
 

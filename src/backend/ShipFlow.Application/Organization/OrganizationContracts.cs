@@ -32,7 +32,15 @@ public sealed record CompanySettingDto(
     bool RequirePodSignature,
     bool RequirePodPhoto,
     bool RequirePodGps,
-    bool RequirePodReceiverName);
+    bool RequirePodReceiverName,
+    string DefaultLanguage = "en",
+    string DefaultUnitSystem = "METRIC",
+    string DefaultTimeZoneId = "UTC",
+    string BrandPrimaryColor = "#1E3A8A",
+    string BrandAccentColor = "#0284C7",
+    string? BrandLogoUrl = null,
+    string? SupportDomain = null,
+    decimal CustomsDutyDefaultPercent = 0m);
 
 public sealed record UpdateCompanySettingRequest(
     decimal VolumetricDivisor,
@@ -43,7 +51,15 @@ public sealed record UpdateCompanySettingRequest(
     bool RequirePodSignature,
     bool RequirePodPhoto,
     bool RequirePodGps,
-    bool RequirePodReceiverName);
+    bool RequirePodReceiverName,
+    string DefaultLanguage = "en",
+    string DefaultUnitSystem = "METRIC",
+    string DefaultTimeZoneId = "UTC",
+    string BrandPrimaryColor = "#1E3A8A",
+    string BrandAccentColor = "#0284C7",
+    string? BrandLogoUrl = null,
+    string? SupportDomain = null,
+    decimal CustomsDutyDefaultPercent = 0m);
 
 public sealed record CompanySubscriptionDto(
     Guid Id,
@@ -72,7 +88,8 @@ public sealed record BranchDto(
     string PostalCode,
     string ZoneCode,
     string TimeZoneId,
-    bool IsActive);
+    bool IsActive,
+    string CountryCode = "US");
 
 public sealed record CreateBranchRequest(
     string BranchCode,
@@ -83,7 +100,8 @@ public sealed record CreateBranchRequest(
     string State,
     string PostalCode,
     string ZoneCode,
-    string TimeZoneId);
+    string TimeZoneId,
+    string CountryCode = "US");
 
 public sealed record UpdateBranchRequest(
     string Name,
@@ -94,7 +112,8 @@ public sealed record UpdateBranchRequest(
     string PostalCode,
     string ZoneCode,
     string TimeZoneId,
-    bool IsActive);
+    bool IsActive,
+    string CountryCode = "US");
 
 public sealed record WarehouseDto(
     Guid Id,

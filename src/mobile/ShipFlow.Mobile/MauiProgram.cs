@@ -32,6 +32,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IConnectivityService, MauiConnectivityService>();
         builder.Services.AddSingleton<IDeviceCapabilityService, MauiDeviceCapabilityService>();
         builder.Services.AddSingleton<INavigationService, MauiNavigationService>();
+        builder.Services.AddSingleton<MobileLocalizationService>();
         builder.Services.AddSingleton<IMobileApiClient, MobileApiClient>();
         builder.Services.AddSingleton<OfflineSyncEngine>();
 

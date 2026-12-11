@@ -76,6 +76,7 @@ public sealed class BranchService : IBranchService
             City = request.City.Trim(),
             State = request.State.Trim(),
             PostalCode = request.PostalCode.Trim(),
+            CountryCode = string.IsNullOrWhiteSpace(request.CountryCode) ? "US" : request.CountryCode.Trim().ToUpperInvariant(),
             ZoneCode = request.ZoneCode.Trim().ToUpperInvariant(),
             TimeZoneId = request.TimeZoneId.Trim(),
             IsActive = true
@@ -105,6 +106,7 @@ public sealed class BranchService : IBranchService
         branch.City = request.City.Trim();
         branch.State = request.State.Trim();
         branch.PostalCode = request.PostalCode.Trim();
+        branch.CountryCode = string.IsNullOrWhiteSpace(request.CountryCode) ? "US" : request.CountryCode.Trim().ToUpperInvariant();
         branch.ZoneCode = request.ZoneCode.Trim().ToUpperInvariant();
         branch.TimeZoneId = request.TimeZoneId.Trim();
         branch.IsActive = request.IsActive;
@@ -160,5 +162,5 @@ public sealed class BranchService : IBranchService
 
     private static BranchDto MapBranch(Branch b) => new(
         b.Id, b.BranchCode, b.Name, b.BranchType.ToString(),
-        b.AddressLine, b.City, b.State, b.PostalCode, b.ZoneCode, b.TimeZoneId, b.IsActive);
+        b.AddressLine, b.City, b.State, b.PostalCode, b.ZoneCode, b.TimeZoneId, b.IsActive, b.CountryCode);
 }

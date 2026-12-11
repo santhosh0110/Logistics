@@ -45,6 +45,14 @@ public sealed class CompanySetting : TenantAuditableEntity
     public bool RequirePodPhoto { get; set; }
     public bool RequirePodGps { get; set; } = true;
     public bool RequirePodReceiverName { get; set; } = true;
+    public string DefaultLanguage { get; set; } = "en";
+    public UnitSystem DefaultUnitSystem { get; set; } = UnitSystem.METRIC;
+    public string DefaultTimeZoneId { get; set; } = "UTC";
+    public string BrandPrimaryColor { get; set; } = "#1E3A8A";
+    public string BrandAccentColor { get; set; } = "#0284C7";
+    public string? BrandLogoUrl { get; set; }
+    public string? SupportDomain { get; set; }
+    public decimal CustomsDutyDefaultPercent { get; set; }
 }
 
 public sealed class SupportTicket : TenantAuditableEntity

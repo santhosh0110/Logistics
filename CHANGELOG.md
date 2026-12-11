@@ -2,7 +2,19 @@
 
 All notable documentation, specification, architectural, and code changes to **ShipFlow** are recorded in this file.
 
-## [Unreleased]
+## [2.0.0] — 2026-12-11 (Global SaaS Platform Release: `SF-017`–`SF-021`)
+
+### Added & Changed
+- **Specifications & Governance (`SF-017`)**: Added `DEC-013`–`DEC-017` and business rules `BR-GLB-001`..`005` covering global localization (i18n/RTL, timezones, Metric/Imperial units), multi-currency FX billing snapshots, 21-status cross-border customs lifecycle, white-label tenant branding, and enterprise API keys / HMAC webhooks / GDPR compliance.
+- **Backend Global Platform (`SF-018`)**:
+  - Extended `ShipmentStateMachine` to 21 statuses (`CUSTOMS_CLEARANCE = 20`, `CUSTOMS_HELD = 21`) with duty calculation, HS codes, Incoterms (`DDP`/`DDU`/`DAP`/`EXW`), Commercial Invoice HTML generation (`/shipments/{id}/commercial-invoice`), and 4×6 Thermal Label output (`/shipments/{id}/thermal-label`).
+  - Added multi-currency `CurrencyExchangeRate` conversion (`decimal(18,6)`), base vs transaction currency snapshots on shipments/invoices, `TenantApiKey` (`X-Api-Key` SHA-256 auth middleware), `WebhookSubscription` + HMAC-SHA256 `WebhookDeliveryLog`, white-label branding on PII-free `/tracking/public/{awb}`, user preference sync (`PUT /api/v1/auth/me/preferences`), and GDPR customer PII export & irreversible anonymization.
+  - Applied EF Core migration `20261211073318_AddGlobalV2Features` to SQL Server `ShipFlowDb` and added `GlobalV2EnterpriseTests`.
+- **Web Portals (`SF-019`)**: Upgraded `src/web-admin`, `src/web-customer`, and `src/web-superadmin` with 6-language runtime i18n (`en`, `es`, `fr`, `de`, `ar` RTL, `hi`), Dark Mode toggle, IANA timezone formatting, `METRIC`/`IMPERIAL` weight switcher, FX rates, customs clearance & international booking, Commercial Invoice & 4×6 label printing, CSV export, white-label tenant branding, webhooks/API keys, and GDPR export/anonymization.
+- **Mobile App (`SF-020`)**: Added `MobileLocalizationService` (`en`/`es`/`fr`/`de`/`ar` RTL/`hi`, Dark Mode, `METRIC`/`IMPERIAL`, IANA timezone), dynamic `FlowDirection` & theme colors in `ShipFlowPageBase`, `ProfileSettingsPage` preference sync, and offline-capable `CUSTOMS_SCAN` queueing & `MobileSyncService` handling.
+- **E2E Regression & Release (`SF-021`)**: Updated `UAT-AND-GO-LIVE-RUNBOOK.md` (`DOC-DEV-003`) with v2.0 global scenarios and verified full `.NET` (`22/22`), React/Vitest (`6/6`), and MAUI Android/Windows (`0` errors) builds before releasing `v2.0.0`.
+
+## [1.0.0] — 2026-12-02
 
 ### Phase 0 & Phase 1 — 2026-12-02
 - Completed Phase 0 environment inspection on Windows development workstation (`.NET 10.0.404` + MAUI/Android/iOS SDK packs, `Node v22.14.0`, `npm 10.8.2`, `Git 2.47.1`, `SQL Server 2022` installation present, Android SDK `android-33`/`android-34` + `adb 34.0.5`).

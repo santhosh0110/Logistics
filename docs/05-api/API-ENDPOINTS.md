@@ -30,3 +30,5 @@
 | **Subscriptions** | `/api/v1/subscriptions` | `GET /plans`, `GET /current`, `POST /checkout`, `POST /cancel` |
 | **Mobile Offline Sync** | `/api/v1/mobile` | `GET /bootstrap`, `POST /sync` *(Batch idempotent queue processor)* |
 | **SignalR Hub** | `/hubs/logistics` | Server push events: `ShipmentStatusUpdated`, `BranchReceivingAlert`, `DashboardKpiChanged` |
+| **Global FX & Customs (v2.0)** | `/api/v1/fx-rates`, `/api/v1/shipments` | `GET/POST/DELETE /fx-rates`, `POST /shipments/{id}/customs-clearance`, `POST /shipments/{id}/customs-hold`, `POST /shipments/{id}/customs-release`, `GET /shipments/{id}/commercial-invoice`, `GET /shipments/{id}/thermal-label` |
+| **Integrations, Webhooks & GDPR (v2.0)** | `/api/v1/webhooks`, `/api/v1/api-keys`, `/api/v1/customers`, `/api/v1/auth` | `GET/POST/DELETE /webhooks`, `GET /webhooks/{id}/deliveries`, `GET/POST/DELETE /api-keys`, `PUT /auth/me/preferences` *(language, timezone, unit system)*, `GET /customers/me/export-data`, `POST /customers/me/anonymize`, `GET/PUT /companies/branding` |

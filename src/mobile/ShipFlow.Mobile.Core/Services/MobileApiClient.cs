@@ -97,6 +97,9 @@ public sealed class MobileApiClient : IMobileApiClient
     public Task RecordTransitEventAsync(Guid manifestId, RecordTransitEventRequest request, CancellationToken cancellationToken = default)
         => SendAsync<object>(HttpMethod.Post, $"/api/v1/transit/manifests/{manifestId}/events", request, true, cancellationToken);
 
+    public Task<UserProfileDto> UpdatePreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default)
+        => SendAsync<UserProfileDto>(HttpMethod.Put, "/api/v1/auth/me/preferences", request, true, cancellationToken);
+
     public async Task<PodMediaUploadResultDto> UploadPodMediaAsync(Guid shipmentId, Stream fileStream, string fileName, CancellationToken cancellationToken = default)
     {
         var baseUrl = await _tokenStore.GetBaseUrlAsync().ConfigureAwait(false);

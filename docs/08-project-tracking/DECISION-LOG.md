@@ -33,3 +33,15 @@
 | `DEC-010` | Mobile Offline Conflict Policy | Server rejects invalid state transitions; mobile marks sync item as `CONFLICT` with server reason for manual review (never silently overwrites). | `APPROVED` |
 | `DEC-011` | SaaS Subscription Billing Model | Tiered plans (e.g., Starter, Growth, Enterprise) with branch, user, and monthly shipment quotas. | `APPROVED` |
 | `DEC-012` | Super Admin Support Access | Strict tenant isolation by default; optional time-boxed, audit-logged diagnostic mode only when explicitly consented by the tenant. | `APPROVED` |
+
+---
+
+## 3. Version 2.0 Global Enterprise Decisions (2026-12-11)
+
+| ID | Topic | Approved Rule / Design Choice | Status |
+| :--- | :--- | :--- | :--- |
+| `DEC-013` | Multi-Language i18n, RTL & Units | Support `en`, `es`, `fr`, `de`, `ar` (RTL), `hi`; persist canonical UTC & metric (`kg`/`cm`), convert to user timezone & `METRIC`/`IMPERIAL` (`lb`/`in`) at presentation/input. | `APPROVED` |
+| `DEC-014` | Multi-Currency FX Engine | Per-company `CurrencyExchangeRate` (`decimal(18,6)`) converts shipment quotes, bookings, and invoices between tenant base currency and ISO 4217 transaction currency. | `APPROVED` |
+| `DEC-015` | Cross-Border Customs & 21-Status SSM | Extend `ShipmentStateMachine` to **21 statuses** by adding `CUSTOMS_CLEARANCE` and `CUSTOMS_HELD` plus HS Code, Incoterms (`DDP`/`DDU`/`DAP`/`EXW`), customs value & duty calculation. | `APPROVED` |
+| `DEC-016` | Tenant White-Label Branding | Configurable logo URL, primary/accent hex palette, and support domain surfaced on Customer Portal, Printable Labels/Commercial Invoices, and PII-safe `/track/{awb}`. | `APPROVED` |
+| `DEC-017` | Enterprise Webhooks, API Keys & GDPR | SHA-256 tenant API keys (`X-Api-Key`), HMAC-SHA256 outbound webhooks (`WebhookDeliveryLog`), and Customer GDPR data export + PII anonymization. | `APPROVED` |

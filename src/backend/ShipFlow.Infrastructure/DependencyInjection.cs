@@ -14,6 +14,7 @@ using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Customers;
 using ShipFlow.Application.Delivery;
 using ShipFlow.Application.Dispatch;
+using ShipFlow.Application.Global;
 using ShipFlow.Application.Organization;
 using ShipFlow.Application.Pickup;
 using ShipFlow.Application.Platform;
@@ -27,6 +28,7 @@ using ShipFlow.Infrastructure.Billing;
 using ShipFlow.Infrastructure.Customers;
 using ShipFlow.Infrastructure.Delivery;
 using ShipFlow.Infrastructure.Dispatch;
+using ShipFlow.Infrastructure.Global;
 using ShipFlow.Infrastructure.Identity;
 using ShipFlow.Infrastructure.Organization;
 using ShipFlow.Infrastructure.Persistence;
@@ -172,6 +174,12 @@ public static class DependencyInjection
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<INotificationAndSupportService, NotificationAndSupportService>();
         services.AddScoped<IMobileSyncService, MobileSyncService>();
+        services.AddHttpClient("Webhooks");
+        services.AddScoped<IFxRateService, GlobalPlatformService>();
+        services.AddScoped<IBrandingService, GlobalPlatformService>();
+        services.AddScoped<IWebhookService, GlobalPlatformService>();
+        services.AddScoped<IApiKeyService, GlobalPlatformService>();
+        services.AddScoped<IGdprService, GlobalPlatformService>();
         services.TryAddScoped<IRealtimeNotifier, NullRealtimeNotifier>();
 
         return services;

@@ -3,9 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiRequest, ApiError } from '../api/client';
 import { EmptyState, ErrorBanner, LoadingState, ShipmentStatusBadge } from '../components/ui';
+import { useGlobal } from '../i18n/globalContext';
 import type {
   Branch,
+  CommercialInvoice,
   CustomerAddress,
+  CustomerGdprExport,
   Invoice,
   NotificationItem,
   OnlineCheckoutResponse,
@@ -16,7 +19,14 @@ import type {
   ShipmentLabel,
   ShipmentSummary,
   SupportTicket,
+  ThermalLabel,
 } from '../types/api';
+
+function openPrintDocument(html: string) {
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank', 'noopener');
+}
 
 export function CustomerDashboardPage() {
   const { data, isLoading, error, refetch } = useQuery({
@@ -91,6 +101,13 @@ export function BookAndRatePage({ estimateOnly = false }: { estimateOnly?: boole
   const [receiverPhone, setReceiverPhone] = useState('');
   const [receiverCity, setReceiverCity] = useState('');
   const [receiverLine1, setReceiverLine1] = useState('');
+  const [isInternational, setIsInternational] = useState(false);
+  const [originCountryCode, setOriginCountryCode] = useState('US');
+  const [destinationCountryCode, setDestinationCountryCode] = useState('DE');
+  const [hsCode, setHsCode] = useState('');
+  const [incoterm, setIncoterm] = useState('DAP');
+  const [declaredCustomsValue, setDeclaredCustomsValue] = useState('100');
+  const [transactionCurrencyCode, setTransactionCurrencyCode] = useState('');
 
   const [estimate, setEstimate] = useState<RateEstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -128,13 +145,21 @@ export function BookAndRatePage({ estimateOnly = false }: { estimateOnly?: boole
           serviceTypeId,
           senderName,
           senderPhone,
-          senderAddress: { addressLine1: senderLine1, city: senderCity, state: 'NA', postalCode: '00000', country: 'US' },
+          senderAddress: { addressLine1: senderLine1, city: senderCity, state: 'NA', postalCode: '00000', country: originCountryCode },
           receiverName,
           receiverPhone,
-          receiverAddress: { addressLine1: receiverLine1, city: receiverCity, state: 'NA', postalCode: '00000', country: 'US' },
+          receiverAddress: { addressLine1: receiverLine1, city: receiverCity, state: 'NA', postalCode: '00000', country: destinationCountryCode },
           paymentMode,
           codAmount: Number(codAmount),
           packages: [{ description: pkgDesc, quantity: 1, weightKg: Number(weightKg), lengthCm: Number(lengthCm), widthCm: Number(widthCm), heightCm: Number(heightCm) }],
+          transactionCurrencyCode: transactionCurrencyCode.trim() || null,
+          isInternational,
+          originCountryCode: isInternational ? originCountryCode.trim().toUpperCase() : null,
+          destinationCountryCode: isInternational ? destinationCountryCode.trim().toUpperCase() : null,
+          incoterm: isInternational ? incoterm : null,
+          hsCode: isInternational ? hsCode.trim() : null,
+          declaredCustomsValue: isInternational ? Number(declaredCustomsValue) : null,
+          contentDescription: isInternational ? pkgDesc : null,
         }),
       });
       navigate(`/shipments/${created.id}`);
@@ -242,6 +267,33 @@ export function BookAndRatePage({ estimateOnly = false }: { estimateOnly?: boole
               <div className="sf-field"><label>Receiver Address</label><input className="sf-input" value={receiverLine1} onChange={(e) => setReceiverLine1(e.target.value)} required /></div>
               <div className="sf-field"><label>Receiver City</label><input className="sf-input" value={receiverCity} onChange={(e) => setReceiverCity(e.target.value)} required /></div>
             </div>
+
+            <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '1px solid var(--sf-border)' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600 }}>
+                <input type="checkbox" checked={isInternational} onChange={(e) => setIsInternational(e.target.checked)} />
+                International Cross-Border Customs Shipment
+              </label>
+              <div className="sf-form-grid" style={{ marginTop: '0.65rem' }}>
+                <div className="sf-field"><label>Transaction Currency (ISO, optional)</label><input className="sf-input" placeholder="e.g. EUR, GBP" value={transactionCurrencyCode} onChange={(e) => setTransactionCurrencyCode(e.target.value)} /></div>
+                {isInternational && (
+                  <>
+                    <div className="sf-field"><label>Origin Country</label><input className="sf-input" value={originCountryCode} onChange={(e) => setOriginCountryCode(e.target.value)} required /></div>
+                    <div className="sf-field"><label>Dest Country</label><input className="sf-input" value={destinationCountryCode} onChange={(e) => setDestinationCountryCode(e.target.value)} required /></div>
+                    <div className="sf-field"><label>HS Tariff Code</label><input className="sf-input" value={hsCode} onChange={(e) => setHsCode(e.target.value)} required placeholder="8517.13" /></div>
+                    <div className="sf-field">
+                      <label>Incoterm</label>
+                      <select className="sf-select" value={incoterm} onChange={(e) => setIncoterm(e.target.value)}>
+                        <option value="DAP">DAP</option>
+                        <option value="DDP">DDP</option>
+                        <option value="DDU">DDU</option>
+                        <option value="EXW">EXW</option>
+                      </select>
+                    </div>
+                    <div className="sf-field"><label>Declared Customs Value</label><input className="sf-input" type="number" step="0.01" value={declaredCustomsValue} onChange={(e) => setDeclaredCustomsValue(e.target.value)} required /></div>
+                  </>
+                )}
+              </div>
+            </div>
             <button type="submit" className="sf-btn sf-btn-primary" style={{ marginTop: '1.1rem' }}>Confirm & Book Shipment</button>
           </>
         )}
@@ -251,6 +303,7 @@ export function BookAndRatePage({ estimateOnly = false }: { estimateOnly?: boole
 }
 
 export function CustomerShipmentsPage() {
+  const { formatWeight, formatDateTime } = useGlobal();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['cust-shipments-list'],
     queryFn: () => apiRequest<PagedResult<ShipmentSummary>>('/api/v1/shipments?page=1&pageSize=50'),
@@ -272,9 +325,9 @@ export function CustomerShipmentsPage() {
                 <td><Link to={`/shipments/${s.id}`}><strong>{s.awbNumber}</strong></Link></td>
                 <td><ShipmentStatusBadge status={s.currentStatus} /></td>
                 <td>{s.paymentMode} / {s.paymentStatus}</td>
-                <td>{s.chargeableWeightKg.toFixed(3)} kg</td>
-                <td>${s.totalAmount.toFixed(2)}</td>
-                <td>{new Date(s.bookedAtUtc).toLocaleString()}</td>
+                <td>{formatWeight(s.chargeableWeightKg)}</td>
+                <td>{s.currencyCode ?? 'USD'} {s.totalAmount.toFixed(2)}</td>
+                <td>{formatDateTime(s.bookedAtUtc)}</td>
               </tr>
             ))}
           </tbody>
@@ -322,13 +375,30 @@ export function CustomerShipmentDetailPage() {
           <h1 style={{ margin: 0, color: 'var(--sf-brand-primary)' }}>AWB {data.awbNumber}</h1>
           <div className="sf-row">
             <ShipmentStatusBadge status={data.currentStatus} />
+            <button
+              type="button"
+              className="sf-btn sf-btn-secondary sf-btn-sm"
+              onClick={() => void apiRequest<ThermalLabel>(`/api/v1/shipments/${id}/thermal-label`).then((r) => openPrintDocument(r.html4x6Document))}
+            >
+              Print 4x6 Label
+            </button>
+            {data.isInternational && (
+              <button
+                type="button"
+                className="sf-btn sf-btn-secondary sf-btn-sm"
+                onClick={() => void apiRequest<CommercialInvoice>(`/api/v1/shipments/${id}/commercial-invoice`).then((r) => openPrintDocument(r.htmlDocument))}
+              >
+                Commercial Invoice
+              </button>
+            )}
             {['BOOKED', 'PICKUP_ASSIGNED'].includes(data.currentStatus) && (
               <button type="button" className="sf-btn sf-btn-danger sf-btn-sm" onClick={() => cancelMutation.mutate()}>Cancel Shipment</button>
             )}
           </div>
         </div>
         <p style={{ color: 'var(--sf-text-muted)' }}>
-          Sender: {data.senderName} ({data.senderPhone}) → Receiver: {data.receiverName} ({data.receiverPhone}) | Total: ${data.totalAmount.toFixed(2)}
+          Sender: {data.senderName} ({data.senderPhone}) → Receiver: {data.receiverName} ({data.receiverPhone}) | Total: {data.currencyCode ?? 'USD'} {data.totalAmount.toFixed(2)}
+          {data.hsCode ? ` | HS: ${data.hsCode} (${data.incoterm ?? 'DAP'})` : ''}
         </p>
         {label && (
           <div style={{ marginTop: '0.75rem' }}>
@@ -476,6 +546,7 @@ export function CustomerSupportAndNotificationsPage() {
   const qc = useQueryClient();
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
+  const [gdprStatus, setGdprStatus] = useState<string | null>(null);
   const { data: tickets } = useQuery({
     queryKey: ['cust-tickets'],
     queryFn: () => apiRequest<PagedResult<SupportTicket>>('/api/v1/support/tickets?page=1&pageSize=20'),
@@ -497,9 +568,38 @@ export function CustomerSupportAndNotificationsPage() {
     },
   });
 
+  const downloadGdprExport = async () => {
+    const exported = await apiRequest<CustomerGdprExport>('/api/v1/customers/me/export-data');
+    const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `shipflow-gdpr-${exported.customerCode}.json`;
+    link.click();
+    setGdprStatus(`Exported GDPR JSON archive for ${exported.email}.`);
+  };
+
+  const anonymizeAccount = async () => {
+    if (!window.confirm('Redact personal contact identifiers for GDPR privacy compliance?')) return;
+    const res = await apiRequest<{ message: string }>('/api/v1/customers/me/anonymize', { method: 'POST' });
+    setGdprStatus(res.message);
+  };
+
   return (
     <div style={{ display: 'grid', gap: '1.25rem' }}>
-      <h1 style={{ margin: 0, color: 'var(--sf-brand-primary)' }}>Support & Notifications</h1>
+      <h1 style={{ margin: 0, color: 'var(--sf-brand-primary)' }}>Support, Notifications & GDPR Privacy</h1>
+      <div className="sf-card">
+        <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.05rem' }}>Global Data Privacy (GDPR)</h2>
+        {gdprStatus && <p style={{ color: '#047857', fontWeight: 600 }}>{gdprStatus}</p>}
+        <div className="sf-row">
+          <button type="button" className="sf-btn sf-btn-secondary sf-btn-sm" onClick={() => void downloadGdprExport()}>
+            Download My Data (JSON)
+          </button>
+          <button type="button" className="sf-btn sf-btn-danger sf-btn-sm" onClick={() => void anonymizeAccount()}>
+            Anonymize Personal Data
+          </button>
+        </div>
+      </div>
       <form className="sf-card" onSubmit={(e) => { e.preventDefault(); createTicket.mutate(); }}>
         <h2 style={{ margin: '0 0 0.75rem', fontSize: '1.05rem' }}>Raise Support Ticket</h2>
         <div className="sf-field" style={{ marginBottom: '0.75rem' }}><label>Subject</label><input className="sf-input" value={subject} onChange={(e) => setSubject(e.target.value)} required /></div>

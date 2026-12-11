@@ -60,3 +60,15 @@
 | `BR-DEC-010` | `DEC-010` | Mobile offline sync requests carry client `IdempotencyKey` and `ExpectedStatus`/`ClientEventUtc`; conflicting transitions are rejected by server and flagged `CONFLICT` on device. |
 | `BR-DEC-011` | `DEC-011` | SaaS subscriptions use tiered plans enforcing configurable `MaxBranches`, `MaxUsers`, and `MaxMonthlyShipments` quotas. |
 | `BR-DEC-012` | `DEC-012` | Super Admin accounts are blocked from tenant operational PII by default unless a tenant explicitly activates time-boxed, audited support consent. |
+
+---
+
+## 3. Version 2.0 Global Product Rules (`BR-GLB-001` – `BR-GLB-005`)
+
+| Rule ID | Decision Ref | Approved Business Rule |
+| :--- | :--- | :--- |
+| `BR-GLB-001` | `DEC-013` | Canonical measurements (`kg`, `cm`) and timestamps (`UTC`) are always stored on backend; presentation & input conversions (`lb`/`in`, branch/user IANA timezone, i18n RTL/LTR) occur transparently via typed converters. |
+| `BR-GLB-002` | `DEC-014` | FX conversion rates use `decimal(18,6)` and snapshots of the active rate + base currency amount are stored immutably on booked shipments and issued invoices. |
+| `BR-GLB-003` | `DEC-015` | International cross-border shipments (`OriginCountryCode != DestinationCountryCode` or `IsInternational`) require HS code/description & declared customs value and support `CUSTOMS_CLEARANCE` / `CUSTOMS_HELD` state transitions. |
+| `BR-GLB-004` | `DEC-016` | Public tracking white-label branding exposes only company display name, logo URL, and hex theme colors—never private internal settings or customer PII. |
+| `BR-GLB-005` | `DEC-017` | Outbound webhook payloads are signed with HMAC-SHA256 (`X-ShipFlow-Signature`) and tenant API keys are stored only as SHA-256 hashes (plaintext shown once at creation). |

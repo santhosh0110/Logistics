@@ -11,4 +11,7 @@ public sealed class ApplicationUser : IdentityUser<Guid>
     public bool HasAllBranchAccess { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAtUtc { get; set; }
+    public string PreferredLanguage { get; set; } = "en";
+    public string PreferredUnitSystem { get; set; } = "METRIC";
+    public string PreferredTimeZoneId { get; set; } = "UTC";
 }

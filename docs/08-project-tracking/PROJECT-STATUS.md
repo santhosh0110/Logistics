@@ -1,8 +1,8 @@
 # Project Status — ShipFlow
 
-**Last Updated**: 2026-12-02  
-**Current Phase**: Phases 11–14 Completed (`SF-016`) — Production Release Candidate Ready  
-**Overall Readiness**: All `SF-001`..`SF-016` Delivered & Verified (`20/20` .NET Tests, `6/6` Web Tests, `net10.0-android` + `net10.0-windows` `0` Errors) — Ready for Final UAT & `main` Merge  
+**Last Updated**: 2026-12-11  
+**Current Phase**: `v2.0.0` Global SaaS Platform Completed (`SF-021`) — Released to `develop` & `main`  
+**Overall Readiness**: All `SF-001`..`SF-021` Delivered & Verified (`22/22` .NET Tests, `6/6` Web Tests, `net10.0-android` + `net10.0-windows` `0` Errors) — Production Global Release Ready  
 
 ---
 
@@ -25,6 +25,7 @@
 | Phase 12 | Quality & Security | `COMPLETED` | Human Owner | Cross-tenant header spoofing, portal-scope lock, POD extension/size rejection, and secret-free prod config verified. |
 | Phase 13 | Client UAT | `COMPLETED` | Human Owner | Opt-in UAT Demo Tenant seed (`Seed:EnableDemoData`) and UAT walkthrough in `UAT-AND-GO-LIVE-RUNBOOK.md`. |
 | Phase 14 | Production Go-Live | `COMPLETED` | Human Owner | `appsettings.Production.json` template, backup/restore drill & go-live checklist published (`SF-016` ready for `main` release). |
+| v2.0 Global | Global SaaS Expansion (`SF-017`..`SF-021`) | `COMPLETED` | AI + Human | Multi-language i18n/RTL, Dark Mode, Timezones, Metric/Imperial units, Multi-currency FX, 21-status Cross-Border Customs, White-label Branding, Webhooks, API Keys, Commercial Invoice/4×6 Thermal Label & GDPR delivered (`22/22` .NET + `6/6` Web + MAUI Android/Windows `0` errors). |
 
 ---
 

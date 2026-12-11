@@ -82,4 +82,14 @@ public sealed class AuthController : ControllerBase
         var profile = await _authService.GetCurrentUserProfileAsync(cancellationToken);
         return Ok(profile);
     }
+
+    [Authorize]
+    [HttpPut("me/preferences")]
+    public async Task<ActionResult<UserProfileDto>> UpdatePreferences(
+        [FromBody] UpdateUserPreferencesRequest request,
+        CancellationToken cancellationToken)
+    {
+        var profile = await _authService.UpdatePreferencesAsync(request, cancellationToken);
+        return Ok(profile);
+    }
 }

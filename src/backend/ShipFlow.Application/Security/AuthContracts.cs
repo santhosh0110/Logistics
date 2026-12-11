@@ -54,7 +54,15 @@ public sealed record UserProfileDto(
     bool HasAllBranchAccess,
     IReadOnlyList<BranchSummaryDto> Branches,
     IReadOnlyList<string> Roles,
-    IReadOnlyList<string> Permissions);
+    IReadOnlyList<string> Permissions,
+    string PreferredLanguage = "en",
+    string PreferredUnitSystem = "METRIC",
+    string PreferredTimeZoneId = "UTC");
+
+public sealed record UpdateUserPreferencesRequest(
+    string PreferredLanguage,
+    string PreferredUnitSystem,
+    string PreferredTimeZoneId);
 
 public sealed record AuthTokenResponse(
     string AccessToken,
@@ -70,6 +78,7 @@ public interface IAuthService
     Task<AuthTokenResponse> RefreshAsync(RefreshTokenRequest request, string? ipAddress, CancellationToken cancellationToken = default);
     Task LogoutAsync(LogoutRequest request, string? ipAddress, CancellationToken cancellationToken = default);
     Task<UserProfileDto> GetCurrentUserProfileAsync(CancellationToken cancellationToken = default);
+    Task<UserProfileDto> UpdatePreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default);
 }
 
 public interface IBranchAccessValidator

@@ -224,8 +224,12 @@ public sealed partial class WarehouseOperationsViewModel : BaseViewModel
     [ObservableProperty]
     private bool _isDestinationMode;
 
+    [ObservableProperty]
+    private string _customsAction = "CLEARANCE";
+
     public IReadOnlyList<string> Conditions { get; } = ["GOOD", "DAMAGED", "PARTIAL", "MISROUTED"];
     public IReadOnlyList<string> SortCategories { get; } = ["LOCAL", "INTRA_STATE", "INTER_STATE", "EXPRESS", "HOLD"];
+    public IReadOnlyList<string> CustomsActions { get; } = ["CLEARANCE", "HOLD", "RELEASE"];
 
     public WarehouseOperationsViewModel(
         OfflineSyncEngine syncEngine,
@@ -308,6 +312,40 @@ public sealed partial class WarehouseOperationsViewModel : BaseViewModel
                 "SORT",
                 AwbNumber.Trim(),
                 new SortSyncPayload(branchId, SortingCategory, string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim()));
+            StatusMessage = outcome.Message;
+            AwbNumber = string.Empty;
+            Notes = string.Empty;
+            PendingSyncCount = await _syncEngine.GetPendingCountAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task RecordCustomsScanAsync()
+    {
+        ErrorMessage = null;
+        if (string.IsNullOrWhiteSpace(AwbNumber))
+        {
+            ErrorMessage = "AWB number is required.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var branchId = await ResolveBranchIdAsync();
+            var reason = string.IsNullOrWhiteSpace(Notes) ? $"Mobile customs scan ({CustomsAction})" : Notes.Trim();
+            var outcome = await _syncEngine.ExecuteOrEnqueueAsync(
+                "CUSTOMS_SCAN",
+                AwbNumber.Trim(),
+                new CustomsScanSyncPayload(branchId == Guid.Empty ? null : branchId, CustomsAction, reason));
             StatusMessage = outcome.Message;
             AwbNumber = string.Empty;
             Notes = string.Empty;

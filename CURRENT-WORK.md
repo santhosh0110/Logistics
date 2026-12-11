@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phases 11–14 Completed (`SF-016`) — Production Go-Live Candidate Ready
+Version 2.0 Global SaaS Release (`v2.0.0`) — `SF-017`..`SF-021` Completed
 
 ## Current Module
-End-to-End Integration, Security Verification, UAT Seed & Go-Live Runbook (`SF-016`) Completed
+Full End-to-End Global Platform (`DEC-013`..`DEC-017`, `BR-GLB-001`..`005`) Released to `develop` & `main`
 
 ## Current Task ID
-`SF-016` (Completed — All Planned Implementation Tasks `SF-001`..`SF-016` Complete)
+`SF-021` (`COMPLETED`)
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
@@ -75,29 +75,36 @@ End-to-End Integration, Security Verification, UAT Seed & Go-Live Runbook (`SF-0
   - Aligned `ShipFlow.Mobile.Core.Models.CompanySettingDto.VolumetricDivisor` (`decimal`) with backend JSON contract caught during live cross-app E2E test execution.
   - Added opt-in UAT Demo Seed (`DbInitializer.SeedDemoTenantIfEnabledAsync`), secret-free `appsettings.Production.json` template, and `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` (`DOC-DEV-003`).
 
+- Completed v2.0 Global SaaS Enhancement (`SF-017`..`SF-021`):
+  - **Specs (`SF-017`)**: Approved `DEC-013`..`DEC-017` and `BR-GLB-001`..`005` covering 21-status customs transitions, multi-currency FX rates, white-label branding, webhooks/API keys, i18n/RTL, units, timezones, and GDPR compliance.
+  - **Backend Global Platform (`SF-018`)**: Extended `ShipmentStateMachine` with `CUSTOMS_CLEARANCE` (20) and `CUSTOMS_HELD` (21), added `CurrencyExchangeRate`, `TenantApiKey` (`X-Api-Key` SHA-256 auth middleware), `WebhookSubscription` + `WebhookDeliveryLog` (HMAC-SHA256), Commercial Invoice & 4×6 Thermal Label endpoints, user locale/unit/timezone preferences (`PUT /api/v1/auth/me/preferences`), white-label tenant branding on public `/track/{awb}`, and GDPR customer PII export/anonymization (`20261211073318_AddGlobalV2Features` applied to SQL Server `ShipFlowDb`).
+  - **Web Portals (`SF-019`)**: Upgraded `src/web-admin`, `src/web-customer`, and `src/web-superadmin` with `src/i18n/globalContext.tsx` (6 languages including RTL Arabic `ar`, Dark Mode, IANA timezone & `METRIC`/`IMPERIAL` weights), plus Global V2 operations (FX rates, customs booking/clearance, Commercial Invoice & 4×6 label print, white-label branding, webhooks, API keys, CSV export, and GDPR compliance).
+  - **Mobile Global Upgrade (`SF-020`)**: Added `MobileLocalizationService` (`en`/`es`/`fr`/`de`/`ar` RTL/`hi`, `METRIC`/`IMPERIAL`, IANA timezone, Dark Mode), `ProfileSettingsViewModel` preference sync, dynamic RTL `FlowDirection` & theme colors in `ShipFlowPageBase`, and offline-capable `CUSTOMS_SCAN` checkpoint queuing & backend `MobileSyncService` handling.
+  - **E2E Regression & `v2.0.0` Release (`SF-021`)**: Updated UAT Runbook, tracking docs, and `CHANGELOG.md`; verified full `.NET`, React/Vitest, and MAUI Windows + Android regression suite.
+
 ## Work In Progress
-- All Phases 0–14 (`SF-001`..`SF-016`) completed and verified; ready for human production deployment / release sign-off (`main` release merge).
+- None — `v2.0.0` Global SaaS release (`SF-001`..`SF-021`) completed and verified.
 
 ## Pending Tasks
-- None (`SF-001`..`SF-016` all `COMPLETED`).
+- None (`SF-001`..`SF-021` all `COMPLETED`).
 
 ## Blockers
 - None.
 
 ## Known Issues
-- `ShipFlow.Mobile` & `ShipFlow.Mobile.Core` transitive `SQLitePCLRaw.lib.e_sqlite3` `2.1.11` emits `NU1903` advisory warning (GHSA-2m69-gcr7-jv3q); tracked via `<WarningsNotAsErrors>NU1903</WarningsNotAsErrors>` for dependency upgrade evaluation.
+- `ShipFlow.Mobile` & `ShipFlow.Mobile.Core` transitive `SQLitePCLRaw.lib.e_sqlite3` `2.1.11` emits `NU1903` advisory warning and `.NET 11` NuGet audit emits `NU1902`/`NU1903` advisories on `10.0.15` Identity/Cryptography packages; scoped via `<WarningsNotAsErrors>NU1902;NU1903</WarningsNotAsErrors>` while keeping compiler `TreatWarningsAsErrors=true`.
 - `dotnet` build/restore and `npm install` run outside sandbox when NuGet/npm registry or MSBuild build server requires host access.
 
 ## Last Verified Commit
-`cb32f80` (`SF-015` merged on `develop`) — `SF-016` merge commit pending immediately.
+`9887ccf` (`SF-020` merged on `develop`) — followed by `SF-021` `v2.0.0` release merge to `develop` & `main`.
 
 ## Last Test Results
-- Backend + Mobile Core + Cross-App Security (`dotnet test ShipFlow.sln`): `20 passed, 0 failed` (`15` backend tests + `3` mobile unit/SQLite tests + `2` cross-app & security E2E integration tests).
-- Web (`npm run build` + `npm test` in `web-admin`, `web-customer`, `web-superadmin`): `0` TS/Vite errors and `6/6` Vitest tests pass (`3` admin, `2` customer, `1` superadmin).
-- Mobile (`dotnet build src/mobile/ShipFlow.Mobile/ShipFlow.Mobile.csproj -f net10.0-android` & `-f net10.0-windows10.0.19041.0`): `0 errors` (`NU1903` advisory warnings only).
+- Backend + Mobile Core + Cross-App Security + Global v2.0 (`dotnet test ShipFlow.sln`): `22 passed, 0 failed` (`15` v1.0 backend tests + `4` mobile unit/SQLite/localization/customs tests + `2` cross-app & security E2E integration tests + `1` comprehensive v2.0 Global Enterprise integration suite `GlobalV2EnterpriseTests`).
+- Web (`npm run build` + `npm test` in `web-admin`, `web-customer`, `web-superadmin`): `0` TS/Vite errors and `6/6` Vitest tests pass (`3` admin, `2` customer incl. RTL/dark/white-label tracking, `1` superadmin).
+- Mobile (`dotnet build src/mobile/ShipFlow.Mobile/ShipFlow.Mobile.csproj -f net10.0-android` & `-f net10.0-windows10.0.19041.0`): `0 errors`.
 
 ## Next Recommended Action
-- Execute final Human UAT walkthrough per `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` and approve `develop` -> `main` release merge.
+- Launch local v2.0.0 API & 3 web portals per `docs/07-development/UAT-AND-GO-LIVE-RUNBOOK.md` when ready to preview/demo.
 
 ## Required Human Approval
-- Final UAT Sign-off & Production Release Gate (`develop` -> `main`).
+- Approved `v2.0.0` global product upgrade delivered (`develop` & `main`).

@@ -29,6 +29,7 @@ public static class SystemPermissions
     public const string ReportView = "report.view";
     public const string AuditView = "audit.view";
     public const string SupportManage = "support.manage";
+    public const string GlobalManage = "global.manage";
 
     public static readonly IReadOnlyList<(string Code, string Module, string Description)> All =
     [
@@ -58,6 +59,7 @@ public static class SystemPermissions
         (CodReconcile, "Billing", "Reconcile COD collections and shipper remittances"),
         (ReportView, "Reporting", "View operational and financial analytics reports"),
         (AuditView, "Security", "View immutable tenant audit logs"),
-        (SupportManage, "Support", "Manage customer and tenant support tickets")
+        (SupportManage, "Support", "Manage customer and tenant support tickets"),
+        (GlobalManage, "Global", "Manage multi-currency FX rates, white-label branding, webhooks, and API keys")
     ];
 }

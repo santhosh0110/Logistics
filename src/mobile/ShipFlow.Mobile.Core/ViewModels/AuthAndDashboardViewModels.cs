@@ -125,6 +125,7 @@ public sealed partial class DashboardViewModel : BaseViewModel
     private readonly ISecureTokenStore _tokenStore;
     private readonly IConnectivityService _connectivity;
     private readonly INavigationService _navigation;
+    private readonly MobileLocalizationService _localization;
 
     [ObservableProperty]
     private string _userName = "Courier";
@@ -145,13 +146,15 @@ public sealed partial class DashboardViewModel : BaseViewModel
         OfflineSyncEngine syncEngine,
         ISecureTokenStore tokenStore,
         IConnectivityService connectivity,
-        INavigationService navigation)
+        INavigationService navigation,
+        MobileLocalizationService? localization = null)
     {
         _syncEngine = syncEngine;
         _tokenStore = tokenStore;
         _connectivity = connectivity;
         _navigation = navigation;
-        Title = "Field Dashboard";
+        _localization = localization ?? new MobileLocalizationService();
+        Title = _localization.Translate("FieldDashboard");
         IsOnline = _connectivity.IsOnline;
         _connectivity.ConnectivityChanged += (_, online) => IsOnline = online;
     }
@@ -174,6 +177,10 @@ public sealed partial class DashboardViewModel : BaseViewModel
             if (user is not null)
             {
                 UserName = user.FullName;
+                _localization.Language = user.PreferredLanguage;
+                _localization.UnitSystem = user.PreferredUnitSystem;
+                _localization.TimeZoneId = user.PreferredTimeZoneId;
+                Title = _localization.Translate("FieldDashboard");
                 var activeId = await _tokenStore.GetActiveBranchIdAsync();
                 var branch = user.Branches.FirstOrDefault(b => b.Id == activeId) ?? user.Branches.FirstOrDefault();
                 BranchSummary = branch is not null ? $"{branch.BranchCode} — {branch.Name}" : "Tenant HQ";
@@ -204,6 +211,7 @@ public sealed partial class ProfileSettingsViewModel : BaseViewModel
     private readonly IMobileApiClient _apiClient;
     private readonly OfflineSyncEngine _syncEngine;
     private readonly INavigationService _navigation;
+    private readonly MobileLocalizationService _localization;
 
     [ObservableProperty]
     private string _fullName = string.Empty;
@@ -223,19 +231,36 @@ public sealed partial class ProfileSettingsViewModel : BaseViewModel
     [ObservableProperty]
     private BranchSummaryDto? _selectedBranch;
 
+    [ObservableProperty]
+    private string _selectedLanguage = "en";
+
+    [ObservableProperty]
+    private string _selectedUnitSystem = "METRIC";
+
+    [ObservableProperty]
+    private string _selectedTimeZoneId = "UTC";
+
+    [ObservableProperty]
+    private bool _isDarkTheme;
+
     public ObservableCollection<BranchSummaryDto> Branches { get; } = [];
+    public IReadOnlyList<string> Languages => _localization.SupportedLanguages;
+    public IReadOnlyList<string> UnitSystems => _localization.SupportedUnitSystems;
+    public IReadOnlyList<string> TimeZones => _localization.SupportedTimeZones;
 
     public ProfileSettingsViewModel(
         ISecureTokenStore tokenStore,
         IMobileApiClient apiClient,
         OfflineSyncEngine syncEngine,
-        INavigationService navigation)
+        INavigationService navigation,
+        MobileLocalizationService? localization = null)
     {
         _tokenStore = tokenStore;
         _apiClient = apiClient;
         _syncEngine = syncEngine;
         _navigation = navigation;
-        Title = "Profile & Settings";
+        _localization = localization ?? new MobileLocalizationService();
+        Title = _localization.Translate("ProfileSettings");
     }
 
     [RelayCommand]
@@ -245,11 +270,24 @@ public sealed partial class ProfileSettingsViewModel : BaseViewModel
         ApiBaseUrl = await _tokenStore.GetBaseUrlAsync();
         PendingSyncCount = await _syncEngine.GetPendingCountAsync();
 
+        SelectedLanguage = _localization.Language;
+        SelectedUnitSystem = _localization.UnitSystem;
+        SelectedTimeZoneId = _localization.TimeZoneId;
+        IsDarkTheme = _localization.IsDarkTheme;
+
         if (user is null) return;
         FullName = user.FullName;
         Email = user.Email;
         RolesSummary = string.Join(", ", user.Roles);
         PermissionsSummary = string.Join(", ", user.Permissions);
+        SelectedLanguage = user.PreferredLanguage;
+        SelectedUnitSystem = user.PreferredUnitSystem;
+        SelectedTimeZoneId = user.PreferredTimeZoneId;
+
+        _localization.Language = SelectedLanguage;
+        _localization.UnitSystem = SelectedUnitSystem;
+        _localization.TimeZoneId = SelectedTimeZoneId;
+        Title = _localization.Translate("ProfileSettings");
 
         Branches.Clear();
         foreach (var b in user.Branches) Branches.Add(b);
@@ -271,7 +309,28 @@ public sealed partial class ProfileSettingsViewModel : BaseViewModel
             await _tokenStore.SetBaseUrlAsync(ApiBaseUrl.Trim());
         }
 
-        StatusMessage = "Settings saved locally.";
+        _localization.Language = string.IsNullOrWhiteSpace(SelectedLanguage) ? "en" : SelectedLanguage;
+        _localization.UnitSystem = string.IsNullOrWhiteSpace(SelectedUnitSystem) ? "METRIC" : SelectedUnitSystem;
+        _localization.TimeZoneId = string.IsNullOrWhiteSpace(SelectedTimeZoneId) ? "UTC" : SelectedTimeZoneId;
+        _localization.IsDarkTheme = IsDarkTheme;
+        Title = _localization.Translate("ProfileSettings");
+
+        try
+        {
+            var updated = await _apiClient.UpdatePreferencesAsync(
+                new UpdateUserPreferencesRequest(_localization.Language, _localization.UnitSystem, _localization.TimeZoneId));
+            var cachedSettings = await _tokenStore.GetCachedSettingsAsync();
+            if (cachedSettings is not null)
+            {
+                await _tokenStore.SaveBootstrapMetadataAsync(updated, cachedSettings);
+            }
+
+            StatusMessage = "Settings & global preferences synced.";
+        }
+        catch
+        {
+            StatusMessage = "Settings & global preferences saved locally.";
+        }
     }
 
     [RelayCommand]
