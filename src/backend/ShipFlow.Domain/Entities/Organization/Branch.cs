@@ -12,6 +12,7 @@ public sealed class Branch : TenantAuditableEntity
     public string City { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public string PostalCode { get; set; } = string.Empty;
+    public string CountryCode { get; set; } = "US";
     public string ZoneCode { get; set; } = "DEFAULT";
     public string TimeZoneId { get; set; } = "UTC";
     public bool IsActive { get; set; } = true;

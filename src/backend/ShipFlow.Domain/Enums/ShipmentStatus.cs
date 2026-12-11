@@ -1,7 +1,7 @@
 namespace ShipFlow.Domain.Enums;
 
 /// <summary>
-/// Centralized 19-status Shipment lifecycle states defined in SRS (WF-SSM-001).
+/// Centralized 21-status Shipment lifecycle states (19 v1.0 baseline + 2 v2.0 global customs states).
 /// </summary>
 public enum ShipmentStatus
 {
@@ -23,5 +23,7 @@ public enum ShipmentStatus
     CANCELLED = 16,
     ON_HOLD = 17,
     DAMAGED = 18,
-    LOST = 19
+    LOST = 19,
+    CUSTOMS_CLEARANCE = 20,
+    CUSTOMS_HELD = 21
 }

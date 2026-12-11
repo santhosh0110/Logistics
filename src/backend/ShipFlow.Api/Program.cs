@@ -116,6 +116,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("ShipFlowWebClients");
 app.UseAuthentication();
+app.UseMiddleware<ApiKeyAuthMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

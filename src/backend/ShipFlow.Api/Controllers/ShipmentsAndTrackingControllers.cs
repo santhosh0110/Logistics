@@ -85,6 +85,40 @@ public sealed class ShipmentsController : ControllerBase
     {
         return Ok(await _shipmentService.ReleaseHoldAsync(id, request, cancellationToken));
     }
+
+    [HasPermission(SystemPermissions.ShipmentHold)]
+    [HttpPost("{id:guid}/customs-clearance")]
+    public async Task<ActionResult<ShipmentDto>> StartCustomsClearance(
+        Guid id,
+        [FromBody] ShipmentReasonRequest request,
+        CancellationToken cancellationToken)
+        => Ok(await _shipmentService.StartCustomsClearanceAsync(id, request, cancellationToken));
+
+    [HasPermission(SystemPermissions.ShipmentHold)]
+    [HttpPost("{id:guid}/customs-hold")]
+    public async Task<ActionResult<ShipmentDto>> HoldAtCustoms(
+        Guid id,
+        [FromBody] ShipmentReasonRequest request,
+        CancellationToken cancellationToken)
+        => Ok(await _shipmentService.HoldAtCustomsAsync(id, request, cancellationToken));
+
+    [HasPermission(SystemPermissions.ShipmentHold)]
+    [HttpPost("{id:guid}/customs-release")]
+    public async Task<ActionResult<ShipmentDto>> ReleaseFromCustoms(
+        Guid id,
+        [FromBody] ShipmentReasonRequest request,
+        CancellationToken cancellationToken)
+        => Ok(await _shipmentService.ReleaseFromCustomsAsync(id, request, cancellationToken));
+
+    [HasPermission(SystemPermissions.ShipmentView)]
+    [HttpGet("{id:guid}/commercial-invoice")]
+    public async Task<ActionResult<CommercialInvoiceDto>> GetCommercialInvoice(Guid id, CancellationToken cancellationToken)
+        => Ok(await _shipmentService.GetCommercialInvoiceAsync(id, cancellationToken));
+
+    [HasPermission(SystemPermissions.ShipmentView)]
+    [HttpGet("{id:guid}/thermal-label")]
+    public async Task<ActionResult<ThermalLabelDto>> GetThermalLabel(Guid id, CancellationToken cancellationToken)
+        => Ok(await _shipmentService.GetThermalLabelAsync(id, cancellationToken));
 }
 
 [ApiController]

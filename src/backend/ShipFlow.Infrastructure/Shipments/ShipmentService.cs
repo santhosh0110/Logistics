@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ShipFlow.Application.Common.Interfaces;
 using ShipFlow.Application.Common.Models;
+using ShipFlow.Application.Global;
 using ShipFlow.Application.Rating;
 using ShipFlow.Application.ReportingAndSync;
 using ShipFlow.Application.Security;
@@ -32,6 +33,8 @@ public sealed class ShipmentService : IShipmentService
     private readonly IBarcodeGenerator _barcodeGenerator;
     private readonly IDateTimeProvider _dateTimeProvider;
     private readonly IRealtimeNotifier _realtimeNotifier;
+    private readonly IFxRateService? _fxRateService;
+    private readonly IWebhookService? _webhookService;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -45,7 +48,9 @@ public sealed class ShipmentService : IShipmentService
         IAwbGenerator awbGenerator,
         IBarcodeGenerator barcodeGenerator,
         IDateTimeProvider dateTimeProvider,
-        IRealtimeNotifier realtimeNotifier)
+        IRealtimeNotifier realtimeNotifier,
+        IFxRateService? fxRateService = null,
+        IWebhookService? webhookService = null)
     {
         _dbContext = dbContext;
         _currentTenantService = currentTenantService;
@@ -57,6 +62,8 @@ public sealed class ShipmentService : IShipmentService
         _barcodeGenerator = barcodeGenerator;
         _dateTimeProvider = dateTimeProvider;
         _realtimeNotifier = realtimeNotifier;
+        _fxRateService = fxRateService;
+        _webhookService = webhookService;
     }
 
     private Guid RequireCompanyId() =>
@@ -112,7 +119,10 @@ public sealed class ShipmentService : IShipmentService
                 s.TotalAmount,
                 s.OriginBranchId,
                 s.DestinationBranchId,
-                s.BookedAtUtc))
+                s.BookedAtUtc,
+                s.CurrencyCode,
+                s.IsInternational,
+                s.CustomsStatus.ToString()))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<ShipmentSummaryDto>(items, page, pageSize, total);
@@ -244,6 +254,33 @@ public sealed class ShipmentService : IShipmentService
             _ => PaymentStatus.UNPAID
         };
 
+        var originCountry = string.IsNullOrWhiteSpace(request.OriginCountryCode) ? origin.CountryCode : request.OriginCountryCode.Trim().ToUpperInvariant();
+        var destCountry = string.IsNullOrWhiteSpace(request.DestinationCountryCode) ? dest.CountryCode : request.DestinationCountryCode.Trim().ToUpperInvariant();
+        var isInternational = request.IsInternational || !string.Equals(originCountry, destCountry, StringComparison.OrdinalIgnoreCase);
+
+        if (isInternational && string.IsNullOrWhiteSpace(request.HsCode))
+        {
+            throw new ValidationDomainException("HS Code is required for international cross-border shipments.");
+        }
+
+        var dutyAmount = isInternational && request.DeclaredCustomsValue.HasValue && setting.CustomsDutyDefaultPercent > 0m
+            ? decimal.Round(request.DeclaredCustomsValue.Value * (setting.CustomsDutyDefaultPercent / 100m), 2, MidpointRounding.AwayFromZero)
+            : 0m;
+
+        var baseTotal = decimal.Round(breakdown.GrandTotal + dutyAmount, 2, MidpointRounding.AwayFromZero);
+        var targetCurrency = string.IsNullOrWhiteSpace(request.TransactionCurrencyCode)
+            ? company.CurrencyCode
+            : request.TransactionCurrencyCode.Trim().ToUpperInvariant();
+
+        decimal exchangeRate = 1.0m;
+        decimal txTotal = baseTotal;
+        if (!string.Equals(targetCurrency, company.CurrencyCode, StringComparison.OrdinalIgnoreCase) && _fxRateService is not null)
+        {
+            var fx = await _fxRateService.ConvertAsync(companyId, baseTotal, targetCurrency, cancellationToken);
+            exchangeRate = fx.ExchangeRate;
+            txTotal = fx.ConvertedAmount;
+        }
+
         var shipment = new Shipment
         {
             CompanyId = companyId,
@@ -262,9 +299,22 @@ public sealed class ShipmentService : IShipmentService
             TotalActualWeightKg = breakdown.TotalActualWeightKg,
             TotalVolumetricWeightKg = breakdown.TotalVolumetricWeightKg,
             ChargeableWeightKg = breakdown.ChargeableWeightKg,
-            FreightCharge = breakdown.Subtotal,
-            TaxAmount = breakdown.TaxAmount,
-            TotalAmount = breakdown.GrandTotal,
+            FreightCharge = decimal.Round(breakdown.Subtotal * exchangeRate, 2, MidpointRounding.AwayFromZero),
+            TaxAmount = decimal.Round(breakdown.TaxAmount * exchangeRate, 2, MidpointRounding.AwayFromZero),
+            TotalAmount = txTotal,
+            CurrencyCode = targetCurrency,
+            BaseCurrencyCode = company.CurrencyCode,
+            ExchangeRate = exchangeRate,
+            BaseCurrencyTotalAmount = baseTotal,
+            IsInternational = isInternational,
+            OriginCountryCode = originCountry,
+            DestinationCountryCode = destCountry,
+            Incoterm = isInternational ? (string.IsNullOrWhiteSpace(request.Incoterm) ? "DAP" : request.Incoterm.Trim().ToUpperInvariant()) : null,
+            HsCode = isInternational ? request.HsCode?.Trim() : null,
+            DeclaredCustomsValue = isInternational ? request.DeclaredCustomsValue : null,
+            CustomsDutyAmount = decimal.Round(dutyAmount * exchangeRate, 2, MidpointRounding.AwayFromZero),
+            ContentDescription = isInternational ? request.ContentDescription?.Trim() : null,
+            CustomsStatus = isInternational ? CustomsStatus.PENDING_DOCS : CustomsStatus.NOT_REQUIRED,
             PaymentMode = paymentMode,
             PaymentStatus = paymentStatus,
             CodAmount = paymentMode == PaymentMode.COD ? decimal.Round(request.CodAmount, 2, MidpointRounding.AwayFromZero) : 0m,
@@ -354,6 +404,10 @@ public sealed class ShipmentService : IShipmentService
         await _realtimeNotifier.PublishShipmentStatusUpdatedAsync(
             companyId, origin.Id, shipment.Id, shipment.AwbNumber, shipment.CurrentStatus.ToString(), cancellationToken);
         await _realtimeNotifier.PublishDashboardKpiChangedAsync(companyId, cancellationToken);
+        if (_webhookService is not null)
+        {
+            await _webhookService.DispatchEventAsync(companyId, "shipment.booked", new { shipment.Id, shipment.AwbNumber, status = shipment.CurrentStatus.ToString(), shipment.TotalAmount, shipment.CurrencyCode }, cancellationToken);
+        }
 
         return dto;
     }
@@ -528,6 +582,16 @@ public sealed class ShipmentService : IShipmentService
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == shipment.ServiceTypeId, cancellationToken);
 
+        var company = await _dbContext.Companies
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == shipment.CompanyId, cancellationToken);
+
+        var setting = await _dbContext.CompanySettings
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cs => cs.CompanyId == shipment.CompanyId, cancellationToken);
+
         var timeline = shipment.Trackings
             .Where(t => t.IsPublicVisible)
             .OrderBy(t => t.EventUtc)
@@ -545,7 +609,15 @@ public sealed class ShipmentService : IShipmentService
             serviceType?.Name ?? string.Empty,
             shipment.BookedAtUtc,
             shipment.DeliveredAtUtc,
-            timeline);
+            timeline,
+            company?.DisplayName,
+            setting?.BrandLogoUrl,
+            setting?.BrandPrimaryColor,
+            setting?.BrandAccentColor,
+            shipment.IsInternational,
+            shipment.OriginCountryCode,
+            shipment.DestinationCountryCode,
+            shipment.CustomsStatus.ToString());
     }
 
     public async Task<IReadOnlyList<ShipmentTrackingDto>> GetAuthenticatedTimelineAsync(
@@ -561,6 +633,148 @@ public sealed class ShipmentService : IShipmentService
             .Select(t => new ShipmentTrackingDto(
                 t.Id, t.Status.ToString(), t.BranchId, t.LocationSummary, t.Remarks, t.EventUtc, t.IsPublicVisible))
             .ToArray();
+    }
+
+    public async Task<ShipmentDto> StartCustomsClearanceAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default)
+        => await TransitionCustomsAsync(id, ShipmentStatus.CUSTOMS_CLEARANCE, request, cancellationToken);
+
+    public async Task<ShipmentDto> HoldAtCustomsAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default)
+        => await TransitionCustomsAsync(id, ShipmentStatus.CUSTOMS_HELD, request, cancellationToken);
+
+    public async Task<ShipmentDto> ReleaseFromCustomsAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default)
+    {
+        var shipment = await LoadShipmentAsync(id, cancellationToken);
+        var nextStatus = shipment.CurrentStatus == ShipmentStatus.CUSTOMS_HELD
+            ? ShipmentStatus.CUSTOMS_CLEARANCE
+            : ShipmentStatus.IN_TRANSIT;
+        return await TransitionCustomsAsync(id, nextStatus, request, cancellationToken);
+    }
+
+    private async Task<ShipmentDto> TransitionCustomsAsync(
+        Guid id,
+        ShipmentStatus targetStatus,
+        ShipmentReasonRequest request,
+        CancellationToken cancellationToken)
+    {
+        var companyId = RequireCompanyId();
+        var userId = RequireUserId();
+        await _subscriptionGuard.EnsureOperationalWriteAllowedAsync(companyId, cancellationToken: cancellationToken);
+
+        var shipment = await LoadShipmentAsync(id, cancellationToken);
+        var branchId = request.BranchId ?? shipment.CurrentBranchId ?? shipment.OriginBranchId;
+        var branch = await _dbContext.Branches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == branchId, cancellationToken);
+        var roles = await ResolveActorRolesAsync(userId, cancellationToken);
+
+        var result = _stateMachine.ApplyTransition(new ShipmentTransitionContext(
+            Shipment: shipment,
+            TargetStatus: targetStatus,
+            ActorUserId: userId,
+            ActorRoles: roles,
+            ActingBranchId: branchId,
+            LocationSummary: branch is not null ? $"Customs Gateway — {branch.City} ({branch.CountryCode})" : "Customs Gateway",
+            EventUtc: _dateTimeProvider.UtcNow,
+            Remarks: request.Reason,
+            IsPublicVisible: true));
+
+        _dbContext.ShipmentTrackings.Add(result.TrackingEntry);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        if (_webhookService is not null)
+        {
+            await _webhookService.DispatchEventAsync(companyId, "shipment.status_updated", new { shipment.Id, shipment.AwbNumber, status = shipment.CurrentStatus.ToString(), customsStatus = shipment.CustomsStatus.ToString() }, cancellationToken);
+        }
+
+        return MapShipment(shipment);
+    }
+
+    public async Task<CommercialInvoiceDto> GetCommercialInvoiceAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        RequireCompanyId();
+        var shipment = await LoadShipmentAsync(id, cancellationToken);
+        await EnsureCustomerOwnershipIfApplicableAsync(shipment, cancellationToken);
+
+        var originCountry = shipment.OriginCountryCode ?? "US";
+        var destCountry = shipment.DestinationCountryCode ?? "US";
+        var incoterm = shipment.Incoterm ?? "DAP";
+        var hsCode = shipment.HsCode ?? "9999.00";
+        var desc = shipment.ContentDescription ?? "Commercial Parcel Goods";
+        var declared = shipment.DeclaredCustomsValue ?? shipment.FreightCharge;
+
+        var html = $$"""
+            <!DOCTYPE html>
+            <html lang="en"><head><meta charset="utf-8"><title>Commercial Invoice - {{shipment.AwbNumber}}</title>
+            <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}</style></head>
+            <body>
+            <h1>COMMERCIAL INVOICE / CUSTOMS DECLARATION</h1>
+            <p><strong>AWB:</strong> {{shipment.AwbNumber}} | <strong>Incoterm:</strong> {{incoterm}} | <strong>Date (UTC):</strong> {{shipment.BookedAtUtc:yyyy-MM-dd}}</p>
+            <table><tr><th>Exporter</th><th>Consignee</th></tr>
+            <tr><td>{{shipment.SenderName}} ({{originCountry}})</td><td>{{shipment.ReceiverName}} ({{destCountry}})</td></tr></table>
+            <table><tr><th>HS Code</th><th>Description</th><th>Weight (kg)</th><th>Declared Value ({{shipment.CurrencyCode}})</th><th>Freight</th><th>Est. Duty</th></tr>
+            <tr><td>{{hsCode}}</td><td>{{desc}}</td><td>{{shipment.ChargeableWeightKg:F2}}</td><td>{{declared:F2}}</td><td>{{shipment.FreightCharge:F2}}</td><td>{{shipment.CustomsDutyAmount:F2}}</td></tr></table>
+            <p>I declare the information above is true and accurate to the best of my knowledge.</p>
+            </body></html>
+            """;
+
+        return new CommercialInvoiceDto(
+            shipment.AwbNumber,
+            shipment.BookedAtUtc,
+            shipment.SenderName,
+            originCountry,
+            shipment.ReceiverName,
+            destCountry,
+            incoterm,
+            hsCode,
+            desc,
+            shipment.CurrencyCode,
+            declared,
+            shipment.FreightCharge,
+            shipment.CustomsDutyAmount,
+            shipment.ChargeableWeightKg,
+            html);
+    }
+
+    public async Task<ThermalLabelDto> GetThermalLabelAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        RequireCompanyId();
+        var shipment = await LoadShipmentAsync(id, cancellationToken);
+        await EnsureCustomerOwnershipIfApplicableAsync(shipment, cancellationToken);
+
+        var origin = await _dbContext.Branches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == shipment.OriginBranchId, cancellationToken);
+        var dest = await _dbContext.Branches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == shipment.DestinationBranchId, cancellationToken);
+        var serviceType = await _dbContext.ServiceTypes.AsNoTracking().FirstOrDefaultAsync(s => s.Id == shipment.ServiceTypeId, cancellationToken);
+        var svgBase64 = Convert.ToBase64String(_barcodeGenerator.GenerateSvg(shipment.AwbNumber));
+
+        var originCode = origin?.BranchCode ?? "ORG";
+        var destCode = dest?.BranchCode ?? "DST";
+        var intlBadge = shipment.IsInternational ? $"INTL {shipment.OriginCountryCode}->{shipment.DestinationCountryCode} ({shipment.Incoterm ?? "DAP"})" : "DOMESTIC";
+
+        var html = $$"""
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8"><title>4x6 Thermal Label - {{shipment.AwbNumber}}</title>
+            <style>@page{size:4in 6in;margin:8mm}body{font-family:monospace;width:360px;border:2px solid #0f172a;padding:12px} .big{font-size:22px;font-weight:bold}</style></head>
+            <body>
+            <div class="big">{{originCode}} &rarr; {{destCode}}</div>
+            <div>{{serviceType?.Name ?? "Standard"}} | {{intlBadge}}</div>
+            <hr/>
+            <div><strong>TO:</strong> {{shipment.ReceiverName}}</div>
+            <div><strong>FROM:</strong> {{shipment.SenderName}}</div>
+            <div><strong>WT:</strong> {{shipment.ChargeableWeightKg:F2}} kg | <strong>AMT:</strong> {{shipment.CurrencyCode}} {{shipment.TotalAmount:F2}}</div>
+            <hr/>
+            <img alt="AWB Barcode" src="data:image/svg+xml;base64,{{svgBase64}}" style="width:100%;height:70px"/>
+            <div style="text-align:center;font-weight:bold;letter-spacing:2px">{{shipment.AwbNumber}}</div>
+            </body></html>
+            """;
+
+        return new ThermalLabelDto(
+            shipment.AwbNumber,
+            serviceType?.Name ?? string.Empty,
+            originCode,
+            destCode,
+            shipment.CurrencyCode,
+            shipment.ChargeableWeightKg,
+            shipment.IsInternational,
+            svgBase64,
+            html);
     }
 
     private async Task<Shipment> LoadShipmentAsync(Guid id, CancellationToken cancellationToken)
@@ -625,5 +839,18 @@ public sealed class ShipmentService : IShipmentService
         s.Packages.Select(p => new ShipmentPackageDto(
             p.Id, p.Description, p.Quantity, p.WeightKg, p.LengthCm, p.WidthCm, p.HeightCm, p.VolumetricWeightKg)).ToArray(),
         s.Trackings.OrderBy(t => t.EventUtc).Select(t => new ShipmentTrackingDto(
-            t.Id, t.Status.ToString(), t.BranchId, t.LocationSummary, t.Remarks, t.EventUtc, t.IsPublicVisible)).ToArray());
+            t.Id, t.Status.ToString(), t.BranchId, t.LocationSummary, t.Remarks, t.EventUtc, t.IsPublicVisible)).ToArray(),
+        s.CurrencyCode,
+        s.BaseCurrencyCode,
+        s.ExchangeRate,
+        s.BaseCurrencyTotalAmount,
+        s.IsInternational,
+        s.OriginCountryCode,
+        s.DestinationCountryCode,
+        s.Incoterm,
+        s.HsCode,
+        s.DeclaredCustomsValue,
+        s.CustomsDutyAmount,
+        s.ContentDescription,
+        s.CustomsStatus.ToString());
 }

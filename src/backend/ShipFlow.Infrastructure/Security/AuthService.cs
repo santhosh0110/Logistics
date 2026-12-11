@@ -478,6 +478,30 @@ public sealed class AuthService : IAuthService
         return profile;
     }
 
+    public async Task<UserProfileDto> UpdatePreferencesAsync(
+        UpdateUserPreferencesRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = _currentUserService.UserId
+            ?? throw new UnauthorizedDomainException("User is not authenticated.");
+
+        var user = await _userManager.FindByIdAsync(userId.ToString())
+            ?? throw new UnauthorizedDomainException("User not found.");
+
+        user.PreferredLanguage = string.IsNullOrWhiteSpace(request.PreferredLanguage)
+            ? "en"
+            : request.PreferredLanguage.Trim().ToLowerInvariant();
+        user.PreferredUnitSystem = string.Equals(request.PreferredUnitSystem, "IMPERIAL", StringComparison.OrdinalIgnoreCase)
+            ? "IMPERIAL"
+            : "METRIC";
+        user.PreferredTimeZoneId = string.IsNullOrWhiteSpace(request.PreferredTimeZoneId)
+            ? "UTC"
+            : request.PreferredTimeZoneId.Trim();
+
+        await _userManager.UpdateAsync(user);
+        return await GetCurrentUserProfileAsync(cancellationToken);
+    }
+
     private async Task<AuthTokenResponse> IssueSessionTokensAsync(
         ApplicationUser user,
         Company? company,
@@ -580,7 +604,10 @@ public sealed class AuthService : IAuthService
             user.HasAllBranchAccess,
             branches,
             roles,
-            permissions);
+            permissions,
+            user.PreferredLanguage,
+            user.PreferredUnitSystem,
+            user.PreferredTimeZoneId);
 
         return (profile, branches.Select(b => b.Id).ToArray(), roles, permissions);
     }

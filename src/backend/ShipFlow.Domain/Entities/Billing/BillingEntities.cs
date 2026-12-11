@@ -11,6 +11,8 @@ public sealed class Invoice : TenantAuditableEntity
     public decimal TaxAmount { get; set; }
     public decimal GrandTotal { get; set; }
     public decimal PaidAmount { get; set; }
+    public string CurrencyCode { get; set; } = "USD";
+    public decimal ExchangeRate { get; set; } = 1.0m;
     public InvoiceStatus Status { get; set; } = InvoiceStatus.ISSUED;
     public DateTime IssuedAtUtc { get; set; }
     public DateTime DueAtUtc { get; set; }

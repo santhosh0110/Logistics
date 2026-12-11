@@ -26,7 +26,15 @@ public sealed record BookShipmentRequest(
     string PaymentMode,
     decimal CodAmount,
     IReadOnlyList<EstimatePackageInput> Packages,
-    bool RequiresPickup = true);
+    bool RequiresPickup = true,
+    string? TransactionCurrencyCode = null,
+    bool IsInternational = false,
+    string? OriginCountryCode = null,
+    string? DestinationCountryCode = null,
+    string? Incoterm = null,
+    string? HsCode = null,
+    decimal? DeclaredCustomsValue = null,
+    string? ContentDescription = null);
 
 public sealed record ShipmentPackageDto(
     Guid Id,
@@ -75,7 +83,20 @@ public sealed record ShipmentDto(
     DateTime BookedAtUtc,
     DateTime? DeliveredAtUtc,
     IReadOnlyList<ShipmentPackageDto> Packages,
-    IReadOnlyList<ShipmentTrackingDto> Trackings);
+    IReadOnlyList<ShipmentTrackingDto> Trackings,
+    string CurrencyCode = "USD",
+    string BaseCurrencyCode = "USD",
+    decimal ExchangeRate = 1.0m,
+    decimal BaseCurrencyTotalAmount = 0m,
+    bool IsInternational = false,
+    string? OriginCountryCode = null,
+    string? DestinationCountryCode = null,
+    string? Incoterm = null,
+    string? HsCode = null,
+    decimal? DeclaredCustomsValue = null,
+    decimal CustomsDutyAmount = 0m,
+    string? ContentDescription = null,
+    string CustomsStatus = "NOT_REQUIRED");
 
 public sealed record ShipmentSummaryDto(
     Guid Id,
@@ -87,7 +108,10 @@ public sealed record ShipmentSummaryDto(
     decimal TotalAmount,
     Guid OriginBranchId,
     Guid DestinationBranchId,
-    DateTime BookedAtUtc);
+    DateTime BookedAtUtc,
+    string CurrencyCode = "USD",
+    bool IsInternational = false,
+    string CustomsStatus = "NOT_REQUIRED");
 
 public sealed record ShipmentLabelDto(
     string AwbNumber,
@@ -115,7 +139,43 @@ public sealed record PublicTrackingDto(
     string ServiceTypeName,
     DateTime BookedAtUtc,
     DateTime? DeliveredAtUtc,
-    IReadOnlyList<PublicTrackingMilestoneDto> Timeline);
+    IReadOnlyList<PublicTrackingMilestoneDto> Timeline,
+    string? BrandDisplayName = null,
+    string? BrandLogoUrl = null,
+    string? BrandPrimaryColor = null,
+    string? BrandAccentColor = null,
+    bool IsInternational = false,
+    string? OriginCountryCode = null,
+    string? DestinationCountryCode = null,
+    string? CustomsStatus = null);
+
+public sealed record CommercialInvoiceDto(
+    string AwbNumber,
+    DateTime IssuedUtc,
+    string ExporterName,
+    string ExporterCountry,
+    string ImporterName,
+    string ImporterCountry,
+    string Incoterm,
+    string HsCode,
+    string ContentDescription,
+    string CurrencyCode,
+    decimal DeclaredValue,
+    decimal FreightCharge,
+    decimal CustomsDutyAmount,
+    decimal TotalWeightKg,
+    string HtmlDocument);
+
+public sealed record ThermalLabelDto(
+    string AwbNumber,
+    string ServiceTypeName,
+    string OriginCode,
+    string DestinationCode,
+    string CurrencyCode,
+    decimal ChargeableWeightKg,
+    bool IsInternational,
+    string BarcodeSvgBase64,
+    string Html4x6Document);
 
 public interface IAwbGenerator
 {
@@ -133,6 +193,11 @@ public interface IShipmentService
     Task<ShipmentDto> ReleaseHoldAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default);
     Task<PublicTrackingDto> GetPublicTrackingAsync(string awbNumber, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ShipmentTrackingDto>> GetAuthenticatedTimelineAsync(Guid shipmentId, CancellationToken cancellationToken = default);
+    Task<ShipmentDto> StartCustomsClearanceAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default);
+    Task<ShipmentDto> HoldAtCustomsAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default);
+    Task<ShipmentDto> ReleaseFromCustomsAsync(Guid id, ShipmentReasonRequest request, CancellationToken cancellationToken = default);
+    Task<CommercialInvoiceDto> GetCommercialInvoiceAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<ThermalLabelDto> GetThermalLabelAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
 public sealed class BookShipmentRequestValidator : AbstractValidator<BookShipmentRequest>
