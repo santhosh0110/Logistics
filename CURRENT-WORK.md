@@ -1,13 +1,13 @@
 # Current Work
 
 ## Current Phase
-Phases 11–14 Completed (`SF-016`) — Production Go-Live Candidate Ready
+Version 2.0 Global SaaS Enhancement — `SF-017` Specs Completed, Starting `SF-018` (Backend Global Platform)
 
 ## Current Module
-End-to-End Integration, Security Verification, UAT Seed & Go-Live Runbook (`SF-016`) Completed
+Global Specs (`DEC-013`..`DEC-017`, `BR-GLB-001`..`005`) -> Next: Backend FX, Customs, Branding, Webhooks, API Keys & GDPR (`SF-018`)
 
 ## Current Task ID
-`SF-016` (Completed — All Planned Implementation Tasks `SF-001`..`SF-016` Complete)
+`SF-017` (Completed) -> `SF-018` (`IN_PROGRESS`)
 
 ## Approved Scope
 - Phases 0–5: Environment inspection, Discovery, SRS & Workflows, System/Security Architecture + ADRs, SQL Server Database Design, API Contracts, UI/UX Screen Inventory, and Implementation Plan.
